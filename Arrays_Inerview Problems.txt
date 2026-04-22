@@ -1,0 +1,359 @@
+Problem Description
+
+Given an unsorted integer array, A of size N. Find the first missing positive integer.
+
+
+
+
+
+Note: Your algorithm should run in O(n) time and use constant space.
+
+
+
+
+
+
+
+Problem Constraints
+
+1 <= N <= 1000000
+
+-109 <= A[i] <= 109
+
+
+
+Input Format
+
+First argument is an integer array A.
+
+
+
+Output Format
+
+Return an integer denoting the first missing positive integer.
+
+
+
+Example Input
+
+Input 1:
+
+[1, 2, 0]
+Input 2:
+
+[3, 4, -1, 1]
+Input 3:
+
+[-8, -7, -6]
+
+
+
+
+
+
+Example Output
+
+Output 1:
+
+3
+Output 2:
+
+2
+Output 3:
+
+1
+
+
+
+
+
+
+Example Explanation
+
+Explanation 1:
+
+A = [1, 2, 0]
+First positive integer missing from the array is 3.
+Explanation 2:
+
+A = [3, 4, -1, 1]
+First positive integer missing from the array is 2.
+Explanation 3:
+
+A = [-8, -7, -6]
+First positive integer missing from the array is 1.
+
+
+public class Solution {
+    public int firstMissingPositive(int[] A) {
+        int n = A.length;
+        int i=0;
+        while(i<n){
+          if(A[i] > 0 && A[i] <= n){
+            if(A[i] != A[A[i]-1]){
+                swap(A, i, A[i]-1);
+            }else{
+                i++;
+            }
+          }else{
+              i++;
+          }
+        }
+        for( i=0;i<n;i++){
+            if(A[i] != i+1){
+                return i+1;
+            }
+        }
+        return n+1;
+    }
+    public void swap(int[] A, int i, int j){
+        int temp = A[i];
+        A[i] = A[j];
+        A[j] = temp;
+    }
+}
+
+Problem Constraints
+
+1 <= len(A) <= 100000.
+1 <= A[i][0] <= A[i][1] <= 100000
+
+A is sorted based on the start value (A[i][0])
+
+
+
+Input Format
+
+First argument is a list of intervals in 2-Dimentional Array.
+
+
+
+Output Format
+
+Return the sorted list of intervals after merging all the overlapping intervals.
+
+
+
+Example Input
+
+Input 1:
+
+[ [1, 3], [2, 6], [8, 10], [15, 18] ]
+Input 2:
+
+[ [2, 10], [4, 9], [6, 7] ]
+
+
+Example Output
+
+Output 1:
+
+[ [1, 6], [8, 10], [15, 18] ]
+Output 2:
+
+[ [2, 10] ]
+
+
+Example Explanation
+
+Explanation 1:
+
+Merge intervals [1,3] and [2,6] -> [1,6].
+so, the required answer after merging is [1,6],[8,10],[15,18].
+No more overlapping intervals present.
+Explanation 2:
+
+Merge intervals [2, 10], [4, 9], [6, 7] as [2,10].
+Since [4, 9] and [6, 7] is overlapping inside the interval [2, 10].
+
+so, the required answer after merging is [2, 10].
+
+
+
+public class Solution {
+    public int[][] solve(int[][] A) {
+        int s1 = A[0][0];
+        int e1 = A[0][1];
+        int[][] result = new int[A.length][2];
+        int count = 0;
+        for(int i=1;i<A.length;i++){
+            int s2 = A[i][0];
+            int e2 = A[i][1];
+
+            if(s2<=e1){
+                e1 = Math.max(e1, e2); 
+            }else{
+                result[count][0] = s1;
+                result[count][1] = e1;
+                count++;
+                s1 = s2;
+                e1 = e2;
+            }
+
+        }
+        result[count][0] = s1;
+        result[count][1] = e1;
+        count++;
+        return Arrays.copyOf(result, count);
+    }
+}
+
+
+Alternate using List
+import java.util.*;
+
+public class Solution {
+    public int[][] solve(int[][] A) {
+        if (A == null || A.length == 0) return new int[0][0];
+
+        List<int[]> mergedIntervals = new ArrayList<>();
+        int[] currentInterval = A[0];
+
+        for (int[] interval : A) {
+            if (interval[0] <= currentInterval[1]) {
+                currentInterval[1] = Math.max(currentInterval[1], interval[1]);
+            } else {
+                mergedIntervals.add(currentInterval);
+                currentInterval = interval;
+            }
+        }
+        mergedIntervals.add(currentInterval);
+
+        return mergedIntervals.toArray(new int[mergedIntervals.size()][]);
+    }
+}
+
+
+Q3. Merge Intervals - 2
+Solved
+feature icon
+Using hints except Complete Solution is Penalty free now
+Use Hint
+Problem Description
+
+You have a set of non-overlapping intervals. You are given a new interval [start, end], insert this new interval into the set of intervals (merge if necessary).
+
+You may assume that the intervals were initially sorted according to their start times.
+
+
+
+Problem Constraints
+
+0 <= |intervals| <= 105
+
+
+
+Input Format
+
+First argument is the vector of intervals
+
+second argument is the new interval to be merged
+
+
+
+Output Format
+
+Return the vector of intervals after merging
+
+
+
+Example Input
+
+Input 1:
+
+Given intervals [1, 3], [6, 9] insert and merge [2, 5] .
+Input 2:
+
+Given intervals [1, 3], [6, 9] insert and merge [2, 6] .
+
+
+Example Output
+
+Output 1:
+
+ [ [1, 5], [6, 9] ]
+Output 2:
+
+ [ [1, 9] ]
+ 
+ 
+ public class Solution {
+    public int[][] insert(int[][] A, int[] B) {
+        ArrayList<int[]> result = new ArrayList<>();
+        int s1 = 0;
+        int e1 = 0;
+        int s2 = B[0];
+        int e2 = B[1];
+        int i = 0;
+        int j = 0;
+        int n = A.length;
+        boolean yetToAdd = true;
+        while(i < n){
+            s1 = A[i][0];
+            e1 = A[i][1];
+
+            if(s2 > e1){ // new elem on right
+                result.add(A[i]);
+               
+            }else if(e2 < s1){  // new elem on left
+                result.add(B);
+                while(i<n){
+                    result.add(A[i]);
+                    i++;
+                }
+                yetToAdd = false;
+                break;
+            }else{
+                B[0] = Math.min(B[0], A[i][0]);
+                B[1] = Math.max(B[1], A[i][1]);
+                
+            }
+            i++;
+        }
+        if(yetToAdd){
+            result.add(B);
+        }
+        return result.toArray(new int[result.size()][]);
+    }
+}
+
+
+Alternate approach:
+
+public class Solution {
+    public int[][] insert(int[][] A, int[] B) {
+        ArrayList<int[]> result = new ArrayList<>();
+        int i = 0;
+        int n = A.length;
+        int s2 = B[0], e2 = B[1];
+
+        // Add all intervals that come before the new interval
+        while (i < n && A[i][1] < s2) {
+            result.add(A[i]);
+            i++;
+        }
+
+        // Merge overlapping intervals
+        while (i < n && A[i][0] <= e2) {
+            s2 = Math.min(s2, A[i][0]);
+            e2 = Math.max(e2, A[i][1]);
+            i++;
+        }
+        result.add(new int[]{s2, e2});
+
+        // Add remaining intervals
+        while (i < n) {
+            result.add(A[i]);
+            i++;
+        }
+
+        return result.toArray(new int[result.size()][]);
+    }
+}
+This solution does the following:
+
+It first adds all intervals that come before the new interval B.
+Then it merges B with any overlapping intervals.
+Finally, it adds any remaining intervals that come after B.
+
+

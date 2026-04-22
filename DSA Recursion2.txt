@@ -1,0 +1,156 @@
+class SetComparator implements Comparator<ArrayList<Integer>>{
+// Compare and sort set array lexographically
+@Override
+public int compare(ArrayList<Integer> arr1, ArrayList<Integer> arr2){
+int n1 = arr1.size();
+int n2 = arr2.size();
+
+int i=0;
+int j=0;
+while(i < n1 && j < n2){
+if(arr1.get(i) == arr2.get(j)){
+i++;
+j++;
+} else {
+return arr1.get(i) - arr2.get(i);
+}
+}
+
+if(i<n1) return 1;
+return -1;
+}
+}
+
+public class Solution {
+ArrayList<ArrayList<Integer>> getSubSets(ArrayList<Integer> p, ArrayList<Integer> up){
+// If there is no element left in unprocessed arr, we got one of the subset and return it
+if(up.size() == 0){
+ArrayList<ArrayList<Integer>> temp = new ArrayList<ArrayList<Integer>>();
+temp.add(p);
+return temp;
+}
+
+ArrayList<Integer> newUp = new ArrayList<Integer>();
+for(int i=1; i<up.size(); i++){
+newUp.add(up.get(i));
+}
+
+ArrayList<Integer> tempP = new ArrayList<Integer>();
+tempP.addAll(p);
+tempP.add(up.get(0));
+
+ArrayList<ArrayList<Integer>> left = new ArrayList<ArrayList<Integer>>();
+// If processed array has last digit same as unprocessed array’s first digit then
+// we should not run recursion of ignoring step
+if( p.size() ==0 || (p.size()>0 && p.get(p.size()-1) != up.get(0)) ){
+left = getSubSets(p, newUp);
+}
+ArrayList<ArrayList<Integer>> right = getSubSets(tempP, newUp);
+// Merge the result of both subsets returned from left and right child and return it
+left.addAll(right);
+
+return left;
+}
+public ArrayList<ArrayList<Integer>> subsetsWithDup(ArrayList<Integer> A) {
+Collections.sort(A);
+ArrayList<Integer> processed = new ArrayList<Integer>();
+ArrayList<ArrayList<Integer>> ans = getSubSets(processed, A);
+Collections.sort(ans, new SetComparator());
+return ans;
+}
+}
+
+public class Solution {
+    public ArrayList<ArrayList<Integer>> towerOfHanoi(int A) {
+       ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+       ans = toh(ans, A, 1, 3, 2);
+       return ans;
+    }
+    ArrayList<ArrayList<Integer>> toh(ArrayList<ArrayList<Integer>> ans, int n, int src, int dst, int bfr){
+        if(n == 0){
+            return ans;
+        }
+
+        toh(ans, n-1, src, bfr, dst);
+    
+        ArrayList<Integer> curr = new ArrayList<>();
+    
+        curr.add(n);
+        curr.add(src);
+        curr.add(dst);
+    
+        ans.add(curr);
+
+        toh(ans, n-1, bfr, dst, src);
+
+        return ans;
+   }
+}
+
+// Do not write code to include libraries, main() function or accept any input from the console.
+// Initialization code is already written and hidden from you. Do not write code for it again.
+public class Solution {
+    public int pow(int A, int B, int C) {
+        // Just write your code below to complete the function. Required input is available to you as the function arguments.
+        // Do not print the result or any output. Just return the result via this function.
+       if(A == 0 && B == 0){
+            return 0;
+        }
+        if(A == 0){
+            return 1;
+        }
+        if(B == 0){
+            return 1;
+        }
+        
+        long ans = pow(A, B/2, C);
+        ans = (ans * ans) % C;
+        if(B % 2 == 1){
+            ans = (ans * A) % C;
+        }
+        ans = (ans + C) % C;
+
+        return (int)ans;
+    }
+
+    
+    
+}
+kth symbol
+ Row 1: 0
+ Row 2: 01
+ Row 3: 0110
+ Row 4: 01101001
+public class Solution {
+    public int solve(int A, Long B) {
+        if(A==1 || B==0){
+            return 0;
+        }
+       
+        if(B%2==0){
+            return solve(A-1, B/2);
+        }
+        return 1 - solve(A-1, B/2);
+    }
+}
+
+public class Solution {
+    public ArrayList<String> generateParenthesis(int A) {
+        ArrayList<String> ans = new ArrayList<>();
+        generate(A, A, "", ans);
+        return ans;
+    }
+
+    public void generate(int open, int closed, String seq, ArrayList<String> ans){
+        //System.out.println("open="+open+"   closed="+closed+"   seq="+seq);
+        if(open == 0 && closed == 0){
+            ans.add(seq);
+        }
+        if(open > 0){
+            generate(open - 1, closed, seq+"(", ans);
+        }
+        if(open < closed){
+            generate(open, closed - 1, seq+")", ans);
+        }
+    }
+}

@@ -1,0 +1,5 @@
+Let's break it down more clearly:
+
+Let's expand (e - s) / 2 + s: = (e / 2) - (s / 2) + s = (e / 2) + (s / 2)
+
+Now, compare this to (s + e) / 2: = (s / 2) + (e / 2)

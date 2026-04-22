@@ -1,0 +1,23 @@
+public class Solution {
+    public int solve(ArrayList<Integer> A) {
+        int n = A.size();
+        int cnt = 0;
+        int l =0;
+        int r = 0;
+        
+        HashSet<Integer> set = new HashSet<>();
+        while(r<n){
+            if(set.contains(A.get(r))){
+                set.remove(A.get(l));
+                l++;
+            }else{
+                set.add(A.get(r));
+                cnt += (r - l +1);
+                cnt %= 1000000007;
+                r++;
+            }
+        }
+        return cnt%1000000007;
+    }
+    
+}

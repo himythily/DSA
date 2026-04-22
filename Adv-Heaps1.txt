@@ -1,0 +1,377 @@
+Connect ropes
+-------------
+
+public class Solution {
+    public int solve(int[] A) {
+        int n = A.length;
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+
+        for(int i=0;i<n;i++){
+            pq.offer(A[i]);
+        }
+        int sum = 0;
+        int totalCost = 0;
+
+        while(pq.size() > 1){
+            int a = pq.poll();
+            int b = pq.poll();
+
+            sum = a + b;
+            totalCost += sum;
+            pq.add(sum);
+        }
+        return totalCost;
+    }
+}
+
+
+
+Build a Heap
+-------------
+class Solution {
+    public int[] buildHeap(int[] A) {
+        int n = A.length;
+        int pi = 0;
+        int i = 0;
+        for(int idx=(n-1)/2;idx>=0;idx--){
+           downHeapify(A, idx);
+        }
+        return A;
+    }
+    public void swap(int[] A, int i, int j){
+        int temp = A[i];
+        A[i] = A[j];
+        A[j] = temp;
+    }
+    public void downHeapify(int[] A, int i){
+        int n = A.length;
+        int lc = 2 * i + 1;
+        int rc = 2 * i + 2;
+        int x = A[i];
+        if((2 * i) + 1 < n){
+            x = Math.min(x, A[2 * i+ 1]);
+        }
+        if(2 * i + 2 < n){
+            x = Math.min(x, A[2 * i+ 2]);
+        }
+        if(x == A[i]){
+            return;
+        }
+        if(x == A[2 * i + 1]){
+            swap(A, i, 2 * i + 1);
+            i = 2 * i + 1;
+            downHeapify(A, i);
+        }else{
+            swap(A, i, 2 * i + 2);
+            i = 2 * i + 2;
+            downHeapify(A, i);
+        }
+    }
+}
+
+Solution 2
+===========
+class Solution {
+    public int[] buildHeap(int[] A) {
+        int n = A.length;
+        for(int i=(n-1)/2;i>=0;i--){
+            downHeapify(A, i);
+        }
+        return A;
+    }
+    public void downHeapify(int[] A, int i){
+        int n = A.length;
+        int l = 2 * i + 1;
+        int r = 2 * i + 2;
+        int smallest = i;
+
+        if(l < n && A[l] < A[smallest]){
+            smallest = l;
+        }
+
+        if(r<n && A[r] < A[smallest]){
+            smallest = r;
+        }
+
+        if(smallest != i){
+            swap(A, i, smallest);
+            downHeapify(A, smallest);
+        }
+    }
+    public void swap(int[] A, int i, int j){
+        int temp = A[i];
+        A[i] = A[j];
+        A[j] = temp;
+    }
+}
+
+Merge K Sorted Lists
+---------------------
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+	public ListNode mergeKLists(ArrayList<ListNode> a) {
+        
+        int n = a.size();
+        Queue<ListNode> pq = new PriorityQueue<>(new NodeComparator()); // PriorityQueue<ListNode> pq = new PriorityQueue<ListNode>(n, new NodeComparator());
+        for(int i=0;i<n;i++){
+            pq.offer(a.get(i));
+        }
+
+        ListNode dummyHead = new ListNode(0);
+        ListNode prev = dummyHead;
+        while(pq.size() != 0){
+            ListNode curr = pq.poll();
+            prev.next = curr;
+            curr = curr.next;
+            if(curr != null){
+                pq.add(curr);
+            }
+            prev = prev.next;
+        }
+        return dummyHead.next;
+	}
+}
+class NodeComparator implements Comparator<ListNode>{
+    public int compare(ListNode a, ListNode b){
+        if(a.val < b.val){
+            return -1;
+        }else if(a.val > b.val){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
+}
+
+
+Heap Queries
+------------
+public class Solution {
+    public int[] solve(int[][] A) {
+        Queue<Integer> pq = new PriorityQueue<>();
+        ArrayList<Integer> list  = new ArrayList<>();
+        //System.out.println(A.length);
+        int idx = 0;
+        for(int i=0;i<A.length;i++){
+            if(A[i][0] == 1 && A[i][1] == -1){
+                if(pq.size() != 0){
+                    list.add(pq.poll());
+                }else{
+                    list.add(-1);
+                }
+                idx++; 
+            }else if(A[i][0] == 2){
+                pq.add(A[i][1]);
+            }
+        }
+        return list.stream().mapToInt(i -> i).toArray();
+    }
+}
+
+Misha and Candies
+------------------
+
+Problem Description
+Misha loves eating candies. She has been given N boxes of Candies.
+
+She decides that every time she will choose a box having the minimum number of candies, eat half of the candies and put the remaining candies in the other box that has the minimum number of candies.
+Misha does not like a box if it has the number of candies greater than B so she won't eat from that box. Can you find how many candies she will eat?
+
+NOTE 1: If a box has an odd number of candies then Misha will eat the floor(odd / 2).
+
+NOTE 2: The same box will not be chosen again.
+
+
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        int n = A.length;
+        for(int i=0;i<n;i++){
+            pq.offer(A[i]);
+        }
+        int cnt = 0;
+        int balance = 0;
+        while( pq.peek() <= B){
+            int candies = pq.poll();
+            int eat = candies / 2;
+            balance = candies - eat;
+            cnt += eat;
+            if(!pq.isEmpty()){
+                pq.add(pq.remove() + balance);
+            }else{
+                break;
+            }
+        }
+        return cnt;
+    }
+}
+
+Q1. Maximum array sum after B negations
+-----------------------------------------
+Problem Description
+Given an array of integers A and an integer B. You must modify the array exactly B number of times. In a single modification, we can replace any one array element A[i] by -A[i].
+
+You need to perform these modifications in such a way that after exactly B modifications, sum of the array must be maximum.
+
+
+
+NOTE: You can perform the modification on the same element multiple times.
+
+
+
+Problem Constraints
+1 <= length of the array <= 5*105
+1 <= B <= 5 * 106
+-100 <= A[i] <= 100
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        int sum = 0;
+        for(int i=0;i<A.length;i++){
+            pq.add(A[i]);
+        }
+        for(int i=1; i<= B;i++){
+            int el = pq.remove();
+            el = el * -1;
+            pq.add(el);
+        }
+        while(!pq.isEmpty()){
+            sum += pq.poll();
+        }
+        return sum;
+    }
+}
+
+
+Minimum largest element
+Solved
+feature icon
+Using hints except Complete Solution is Penalty free now
+Use Hint
+Problem Description
+
+Given an array A of N numbers, you have to perform B operations. In each operation, you have to pick any one of the N elements and add the original value(value stored at the index before we did any operations) to its current value. You can choose any of the N elements in each operation.
+
+
+
+
+
+
+
+Perform B operations in such a way that the largest element of the modified array(after B operations) is minimized.
+Find the minimum possible largest element after B operations.
+
+
+
+
+
+
+
+
+
+Problem Constraints
+
+1 <= N <= 104
+0 <= B <= 104
+1 <= A[i] <= 104
+
+
+
+Input Format
+
+The first argument is an integer array A.
+The second argument is an integer B.
+
+
+
+Output Format
+
+Return an integer denoting the minimum possible largest element after B operations.
+
+
+
+Example Input
+
+Input 1:
+
+ A = [1, 2, 3, 4] 
+ B = 3
+Input 2:
+
+ A = [5, 1, 4, 2] 
+ B = 5
+
+
+Example Output
+
+Output 1:
+
+ 4
+Output 2:
+
+ 5
+
+
+Example Explanation
+
+Explanation 1:
+
+ Apply operation on element at index 0, the array would change to [2, 2, 3, 4]
+ Apply operation on element at index 0, the array would change to [3, 2, 3, 4]
+ Apply operation on element at index 0, the array would change to [4, 2, 3, 4]
+ Minimum possible largest element after 3 operations is 4.
+Explanation 2:
+
+ Apply operation on element at index 1, the array would change to [5, 2, 4, 2]
+ Apply operation on element at index 1, the array would change to [5, 3, 4, 2]
+ Apply operation on element at index 1, the array would change to [5, 4, 4, 2]
+ Apply operation on element at index 1, the array would change to [5, 5, 4, 2]
+ Apply operation on element at index 3, the array would change to [5, 5, 4, 4]
+ Minimum possible largest element after 5 operations is 5.
+ 
+     public class Solution {
+        public int solve(int[] A, int B) {
+            int n = A.length;
+            PriorityQueue<Pair> pq = new PriorityQueue<Pair>();
+            
+            for(int i = 0; i< n; i++){
+                pq.add(new Pair(A[i], A[i]));
+            }
+            for(int i=1;i<=B;i++){
+                Pair curr = pq.poll();
+                //System.out.print("before "+curr.val);
+                curr.val += curr.original;
+                //System.out.println("    after "+curr.val);
+                pq.add(curr);
+            }
+            int max = Integer.MIN_VALUE;
+            while(!pq.isEmpty()){
+                max = Math.max(pq.poll().val,max);
+            }
+            return max;
+        }
+
+        
+    }
+    class Pair implements Comparable<Pair>{
+        
+        int val;
+        int original;
+
+        public Pair(int val, int original){
+            this.val = val;
+            this.original = original;
+        }
+        public int compareTo(Pair a){
+            return Integer.compare(this.val + this.original, a.val + a.original);
+        }
+    }

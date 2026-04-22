@@ -1,0 +1,378 @@
+Middle element of linked list
+-----------------------------
+Problem Description
+Given a linked list of integers, find and return the middle element of the linked list.
+
+NOTE: If there are N nodes in the linked list and N is even then return the (N/2 + 1)th element.
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public int solve(ListNode A) {
+        ListNode slow = A;
+        ListNode fast = A;
+        while(fast != null && fast.next != null){
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow.val;
+    }
+}
+
+
+ Merge Two Sorted Lists
+ ----------------------
+ /**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode mergeTwoLists(ListNode A, ListNode B) {
+        if(A == null && B == null){
+            return null;
+        }
+        if(A == null){
+            return B;
+        }
+        if(B == null){
+            return A;
+        }
+        ListNode head = null;
+        ListNode tail = null;
+        
+        if(A.val <= B.val){
+            head = A;
+            tail = A;
+            A = A.next;
+        }else{
+            head = B;
+            tail = B;
+            B = B.next;
+        }
+
+        while(A != null && B != null){
+            if(A.val <= B.val){
+                tail.next = A;
+                A = A.next;
+                
+            }else{
+                tail.next = B;
+                B = B.next;
+            }
+            tail = tail.next;
+        }
+        if(A != null){
+            tail.next = A;
+        }
+        if(B != null){
+            tail.next = B;
+        }
+        return head;
+    }
+}
+
+
+Sort List
+---------
+
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode sortList(ListNode A) {
+        if(A == null || A.next == null){
+            return A;
+        }
+        ListNode mid = getMid(A);
+        ListNode h1 = A;
+        ListNode h2 = mid.next;
+        mid.next = null;
+        ListNode left = sortList(h1);
+        ListNode right = sortList(h2);
+        return mergeTwoLists(left, right);
+    }
+
+    public ListNode getMid(ListNode A){
+        ListNode s = A;
+        ListNode f = A;
+        while(f.next != null && f.next.next != null){
+            s = s.next;
+            f = f.next.next;
+        }
+        return s;
+    }
+
+    public ListNode mergeTwoLists(ListNode A, ListNode B) {
+        if(A == null && B == null){
+            return null;
+        }
+        if(A == null){
+            return B;
+        }
+        if(B == null){
+            return A;
+        }
+        ListNode head = null;
+        ListNode tail = null;
+        
+        if(A.val <= B.val){
+            head = A;
+            tail = A;
+            A = A.next;
+        }else{
+            head = B;
+            tail = B;
+            B = B.next;
+        }
+
+        while(A != null && B != null){
+            if(A.val <= B.val){
+                tail.next = A;
+                A = A.next;
+                
+            }else{
+                tail.next = B;
+                B = B.next;
+            }
+            tail = tail.next;
+        }
+        if(A != null){
+            tail.next = A;
+        }
+        if(B != null){
+            tail.next = B;
+        }
+        return head;
+    }
+}
+
+Remove Loop from Linked List
+----------------------------
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode solve(ListNode A) {
+        ListNode s = A;
+        ListNode f = A;
+       
+        boolean hasCylce = false;
+        while(f != null && f.next != null){
+            s = s.next;
+            f = f.next.next;
+            if(s == f){
+                hasCylce = true;
+                break;
+            }
+        }
+        ListNode h1 = null;
+        ListNode h2 = null;
+        ListNode breakNode = null;
+        if(hasCylce){
+            h1 = A;
+            h2 = s;
+            while(h1 != h2){
+                h1 = h1.next;
+                breakNode = h2;
+                h2 = h2.next;
+            }
+            breakNode.next = null;
+        }
+        return A;
+    }
+}
+
+Add two numbers as list
+-----------------------
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode addTwoNumbers(ListNode A, ListNode B) {
+        ListNode n1 = A;
+        ListNode n2 = B;
+        ListNode curr = null;
+        ListNode prev = null;
+        ListNode h = null;
+        int sum = 0;
+        int digit = 0;
+        int carry = 0;
+        while(n1 != null && n2 != null){
+            int d1 = n1.val;
+            int d2 = n2.val;
+            sum = carry + d1 + d2;
+            digit = sum % 10;
+            carry = sum / 10;
+            curr = new ListNode(digit);
+            if(prev != null){
+                prev.next = curr;
+            }else{
+                h = curr;
+            }
+            prev = curr;
+            n1 = n1.next;
+            n2 = n2.next;
+        }
+        while(n1 != null){
+            sum = carry + n1.val;
+            digit = sum % 10;
+            carry = sum / 10;
+            curr = new ListNode(digit);
+             if(prev != null){
+                prev.next = curr;
+            }else{
+                h = curr;
+            }
+            prev = curr;
+            n1 = n1.next;
+        }
+        while(n2 != null){
+            sum = carry + n2.val;
+            digit = sum % 10;
+            carry = sum / 10;
+            curr = new ListNode(digit);
+             if(prev != null){
+                prev.next = curr;
+            }else{
+                h = curr;
+            }
+            prev = curr;
+            n2 = n2.next;
+        }
+        if(carry != 0){
+            curr = new ListNode(carry);
+            prev.next = curr;
+        }
+        curr.next = null;
+        return h;
+    }
+}
+
+
+Swap List Nodes in pairs
+-------------------------
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode swapPairs(ListNode A) {
+        ListNode head = new ListNode(0);
+        head.next = A;
+        ListNode curr = head;
+
+        while(curr.next != null && curr.next.next != null){
+            curr.next = swap(curr.next, curr.next.next);
+            curr = curr.next.next;
+        }
+        return head.next;
+    }
+
+    public ListNode swap(ListNode a, ListNode b){
+        a.next = b.next;
+        b.next = a;
+        return b;
+    }
+}
+
+Reorder List
+------------
+Problem Description
+Given a singly linked list A
+
+ A: A0 → A1 → … → An-1 → An 
+reorder it to:
+
+ A0 → An → A1 → An-1 → A2 → An-2 → … 
+You must do this in-place without altering the nodes' values.
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode reorderList(ListNode A) {
+        ListNode mid = findMid(A);
+        ListNode n1 = A;
+        ListNode n2 = mid.next;
+        mid.next = null;
+        n2 = reverseList(n2);
+        return merge(n1, n2);
+    }
+
+    public ListNode findMid(ListNode A){
+        ListNode s = A;
+        ListNode f = A;
+        while(f.next != null && f.next.next != null){
+            s = s.next;
+            f = f.next.next;
+        }
+        return s;
+    }
+
+    public ListNode reverseList(ListNode A){
+        if(A == null || A.next == null){
+            return A;
+        }
+        ListNode prev = null;
+        ListNode curr = A;
+        while(curr != null){
+            ListNode nextnode = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = nextnode;
+        }
+        return prev;
+    }
+
+    public ListNode merge(ListNode n1, ListNode n2){
+        ListNode head = n1;
+        ListNode n1Next = null;
+        ListNode n2Next = null;
+        while(n1 != null && n2 != null){
+            n1Next = n1.next;
+            n1.next = n2;
+            n2Next = n2.next;
+            n2.next = n1Next;
+            n1 = n1Next;
+            n2 = n2Next;
+        }
+        
+        return head;
+    }
+}

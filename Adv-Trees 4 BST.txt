@@ -1,0 +1,305 @@
+Morris Inorder Traversal
+------------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public ArrayList<Integer> solve(TreeNode A) {
+        TreeNode curr = A;
+        ArrayList<Integer> ans = new ArrayList<>();
+        while(curr != null){
+            if(curr.left == null){
+                ans.add(curr.val);
+                curr = curr.right;
+            }else{
+                TreeNode temp = curr.left;
+                while(temp.right != null && temp.right != curr){
+                    temp = temp.right;
+                }
+                if(temp.right == null){
+                    temp.right = curr;
+                    curr = curr.left;
+                }else{
+                    temp.right = null;
+                    ans.add(curr.val);
+                    curr = curr.right;
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+
+Kth Smallest Element In BST
+-----------------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    int k = 0;
+    public int kthsmallest(TreeNode A, int B) {
+        k = B;
+        return helper(A);
+    }
+    public int helper(TreeNode root){
+        if(root == null){
+            return -1;
+        }
+        
+        int left = kthsmallest(root.left, k);
+        //System.out.println("Root : "+root.val+"    left:"+left+"   k="+k);
+        if(left != -1){
+            return left;
+        }
+        k--;
+        if(k == 0){
+            return root.val;
+        }
+        return kthsmallest(root.right, k);
+    }
+}
+
+ Recover Binary Search Tree
+ ---------------------------
+ Problem Description
+Two elements of a Binary Search Tree (BST), represented by root A are swapped by mistake. Tell us the 2 values, when swapped, will restore the Binary Search Tree (BST).
+
+A solution using O(n) space is pretty straightforward. Could you devise a constant space solution?
+
+Note: The 2 values must be returned in ascending order
+
+
+
+Problem Constraints
+1 <= size of tree <= 100000
+
+
+
+Input Format
+First and only argument is the head of the tree,A
+
+
+
+Output Format
+Return the 2 elements which need to be swapped.
+
+
+Solution Approach
+------------------
+Let’s look at the inorder traversal of the tree.
+
+In the ideal case, the inorder traversal should be sorted.
+But in this case, because of the swapping 2 cases might arise :
+
+
+A sequence like {1, 4, 3, 7, 9}, where the swapped pair are adjacent to each other. Only one inversion ( Inversion here means pair of integer A[i], A[i+1] where A[i] > A[i+1] ).
+A sequence like {1, 9, 4, 5, 3, 10} where the swapped pair are not adjacent. 2 inversions. We take the min and max of the inversion numbers, and we know the number we need to swap to get the right answer.
+
+
+Now to figure this out, we need to do an inorder traversal. However, the traditional recursive inorder traversal has memory overhead of the depth of the tree. Using a stack has the same memory overhead.
+So, we need something which does not use recursion or stack and can still do the inorder traversal. This part is a bit tricky.
+Not all interviewers expect you to know this.
+
+Morris traversal helps us achieve what we are after. It works on the fact that we can modify the tree when traversing and then resetting the tree to its original state once we are done.
+The idea of Morris traversal is based on the Threaded Binary tree ( http://en.wikipedia.org/wiki/Threaded_binary_tree ).
+In this traversal, we first create links to Inorder successor and print the data using these links, and finally revert the changes to restore the original tree.
+
+On the current recursion,
+
+Check if the root is less than the previous value.
+Then update the 2 variables accordingly.
+If the first variable is None, update it with the current value.
+Then update the second variable with the currrent value.
+After the traversal, return the first and second variable.
+	{
+		TreeNode curr = A;
+        ArrayList<Integer> ans = new ArrayList<>();
+        while(curr != null){
+            if(curr.left == null){
+                ans.add(curr.val);
+                curr = curr.right;
+            }else{
+                TreeNode temp = curr.left;
+                while(temp.right != null && temp.right != curr){
+                    temp = temp.right;
+                }
+                if(temp.right == null){
+                    temp.right = curr;
+                    curr = curr.left;
+                }else{
+                    temp.right = null;
+                    ans.add(curr.val);
+                    curr = curr.right;
+                }
+            }
+        }
+        return ans;
+    }
+	
+	
+	Distance between nodes 
+	----------------------
+	public class Solution {
+    public int solve(TreeNode A, int B, int C) {
+        TreeNode L=A;       // iterator for searching node B in BST
+        TreeNode R=A;       // iterator for searching node C in BST
+        TreeNode curr=A;    // Normal iterator of tree
+        int d1=0;   // distance of B from LCA(B,C)              {last common node B & C}
+        int d2=0;   // distance of C from LCA(B,C)
+       
+        while(L.val!=B || R.val!=C){ // It means loop will run until both are them are found
+
+            if(curr.val<B && curr.val<C){
+                curr=curr.right;
+                L=curr;
+                R=curr;
+            }
+            else if(curr.val>B && curr.val>C){
+                curr=curr.left;
+                L=curr;
+                R=curr;
+            }
+            else{
+                if(B<L.val)      {  L=L.left;    d1++;    }
+                else if(B>L.val) {  L=L.right;   d1++;    }
+
+                if(C<R.val)      {  R=R.left;    d2++;    }
+                else if(C>R.val) {  R=R.right;   d2++;    }
+            }
+        }
+
+        return d1+d2;
+       
+    }
+}
+
+public class Solution {
+    public int solve(TreeNode A, int B, int C) {
+        if(B > C) {
+            return solve(A, C, B);
+        }
+        else if(B > A.val) {
+            return solve(A.right, B, C);
+        }
+        else if(C < A.val) {
+            return solve(A.left, B, C);
+        }
+        return path(A, B) + path(A, C);
+    }
+    int path(TreeNode A, int B){
+        int count = 0;
+        TreeNode curr = A;
+        while(curr.val != B) {
+            if(curr.val < B) {
+                curr = curr.right;
+            }
+            else {
+                curr = curr.left;
+            }
+            count++;
+        }
+        return count;
+    }
+}
+
+
+// Class to represent a node in a Binary Search Tree (BST)
+class TreeNode {
+    int val;
+    TreeNode left, right;
+
+    public TreeNode(int item) {
+        val = item;
+        left = right = null;
+    }
+}
+
+public class BSTDistance {
+
+    // Function to find the Lowest Common Ancestor (LCA) of two nodes in a BST
+    public static TreeNode findLCA(TreeNode root, int B, int C) {
+        if (root == null) {
+            return null;
+        }
+
+        // If both B and C are smaller than root, LCA lies in left subtree
+        if (B < root.val && C < root.val) {
+            return findLCA(root.left, B, C);
+        }
+
+        // If both B and C are greater than root, LCA lies in right subtree
+        if (B > root.val && C > root.val) {
+            return findLCA(root.right, B, C);
+        }
+
+        // Otherwise, root is the LCA
+        return root;
+    }
+
+    // Function to find the distance from the root node to a given key
+    public static int findDistanceFromRoot(TreeNode root, int key) {
+        int distance = 0;
+        while (root != null) {
+            if (key < root.val) {
+                root = root.left;
+            } else if (key > root.val) {
+                root = root.right;
+            } else {
+                return distance;  // key found, return the distance
+            }
+            distance++;
+        }
+        return -1; // if the key is not found, though we assume both keys are present
+    }
+
+    // Function to find the distance between two nodes in a BST
+    public static int findDistanceBetweenNodes(TreeNode root, int B, int C) {
+        // Find the Lowest Common Ancestor (LCA) of B and C
+        TreeNode lca = findLCA(root, B, C);
+
+        // Find the distance from the LCA to B and from the LCA to C
+        int distanceB = findDistanceFromRoot(lca, B);
+        int distanceC = findDistanceFromRoot(lca, C);
+
+        // Return the sum of the two distances
+        return distanceB + distanceC;
+    }
+
+    public static void main(String[] args) {
+        // Construct the BST
+        TreeNode root = new TreeNode(20);
+        root.left = new TreeNode(10);
+        root.right = new TreeNode(30);
+        root.left.left = new TreeNode(5);
+        root.left.right = new TreeNode(15);
+        root.right.left = new TreeNode(25);
+        root.right.right = new TreeNode(35);
+
+        // Example: Find the distance between nodes with values 5 and 15
+        int B = 5;
+        int C = 15;
+        int distance = findDistanceBetweenNodes(root, B, C);
+        System.out.println("Distance between nodes " + B + " and " + C + " is: " + distance);
+    }
+}

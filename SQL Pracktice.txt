@@ -1,0 +1,65 @@
+select s.name, s.grade , s.marks
+ from (
+     select
+     case 
+    when grade>=8 
+        then name
+     else 
+        NULL
+     end  name,
+      grade, marks,min_mark,max_mark 
+     from      students , grades 
+     )  s
+ where s. marks between s.min_mark and s.max_mark
+ order by s.grade desc, s.name asc,s.marks;
+ 
+ 
+ SELECT H.hacker_id, H.name 
+FROM Hackers H 
+JOIN Submissions S ON H.hacker_id=S.hacker_id 
+JOIN Challenges C ON S.challenge_id=C.challenge_id 
+JOIN Difficulty D ON C.difficulty_level=D.difficulty_level 
+WHERE S.score=D.score 
+GROUP BY  hacker_id, name 
+HAVING COUNT(C.challenge_id)>1 
+ORDER BY COUNT(C.challenge_id) DESC, H.hacker_id;
+
+select h.hacker_id, h.name
+from submissions s, challenges c, difficulty d, hackers h 
+where  s.challenge_id = c.challenge_id and c.difficulty_level = d.difficulty_level and d.score = s.score and s.hacker_id=h.hacker_id
+group by h.hacker_id,h.name
+having count(c.challenge_id) > 1
+order by count(c.challenge_id) desc,h.hacker_id;
+
+
+select sum(ss.mx) from (selectchallenge_id,max(score) mx  from submissions s group by hacker_id,challenge_id) )ss
+group by ss.hacker_id,ss.challenge_id 
+order by ss.hacker_id,ss.challenge_id;
+
+
+WITH cte as (
+    SELECT
+            s.hacker_id,
+            h.name,
+            s.challenge_id,
+            MAX(s.score) as mxscore
+    FROM submissions s
+    JOIN hackers h
+    on h.hacker_id=s.hacker_id
+    GROUP BY s.hacker_id, h.name, s.challenge_id
+)
+SELECT hacker_id, name, sum(mxscore) as total_score
+from cte
+GROUP BY hacker_id, name
+having sum(mxscore) > 0
+order by total_score desc, hacker_id;
+
+
+
+WITH baseSubmissions AS ( SELECT CT.contest_id, CT.hacker_id, CT.name, SUM(total_submissions) total_submissions, SUM(total_accepted_submissions) total_accepted_submissions FROM contests CT INNER JOIN colleges CG ON CT.contest_id = CG.contest_id INNER JOIN challenges CGS ON CG.college_id = CGS.college_id INNER JOIN submission_stats ST ON CGS.challenge_id = ST.challenge_id WHERE (total_submissions + total_accepted_submissions) > 0
+GROUP BY CT.contest_id, CT.hacker_id, CT.name ),
+
+baseViews AS ( SELECT CT.contest_id, CT.hacker_id, CT.name, SUM(total_views) total_views, SUM(total_unique_views) total_unique_views FROM contests CT INNER JOIN colleges CG ON CT.contest_id = CG.contest_id INNER JOIN challenges CGS ON CG.college_id = CGS.college_id INNER JOIN view_stats VS ON CGS.challenge_id = VS.challenge_id WHERE (total_views + total_unique_views) > 0
+GROUP BY CT.contest_id, CT.hacker_id, CT.name )
+
+-- JOINING THE TWO SEPARATE DATA COMING SINGLE ROW PER CONTEST ID SELECT BV.contest_id, BV.hacker_id, BV.name, total_submissions, total_accepted_submissions, total_views, total_unique_views FROM baseViews BV INNER JOIN baseSubmissions BS ON BV.contest_id = BS.contest_id ORDER BY BV.contest_id

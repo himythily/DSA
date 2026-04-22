@@ -1,0 +1,134 @@
+Count Pair Sum
+--------------
+public class Solution {
+    public int solve(int B, int[] A) {
+        int target = 0;
+        HashSet<Integer> set = new HashSet<>();
+        for(int el:A){
+            target = B - el;
+            if(set.contains(target)){
+                return 1;
+            }
+            set.add(el);
+        }
+        return 0;
+    }
+}
+
+
+Count Pair Difference
+---------------------
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        int mod = 1000000007;
+        Integer target = 0;
+        long count = 0;
+        HashMap<Integer,Long> map = new HashMap<>();
+        
+        for(int el: A){
+            target = el - B;
+            if(map.containsKey(target)){
+                count = (count + map.get(target)) % mod;
+            }
+            target = el + B;
+            if(map.containsKey(target)){
+                count = (count + map.get(target)) % mod;
+            }
+            if(map.containsKey(el)){
+                map.put(el,map.get(el) + 1);
+            }else{
+                map.put(el,1L);
+            }
+        }
+        return (int)count;
+    }
+}
+
+Subarray Sum Equals K
+---------------------
+public class Solution {
+    public int solve(int[] A, int B) {
+        HashMap<Integer,Integer> map = new HashMap<>();
+        map.put(0,1);
+        int sum = 0;
+        int cnt = 0;
+        int target = 0;
+        for(int a: A){
+            sum = sum + a;
+            target = sum - B;
+            if(map.containsKey(target)){
+                cnt = cnt + map.get(target);
+            }
+            if(map.containsKey(sum)){
+                map.put(sum, map.get(sum) + 1);
+            }else{
+                map.put(sum,1);
+            }
+        }
+        return cnt;
+    }
+}
+
+Longest Subarray Zero Sum
+-------------------------
+
+public class Solution {
+    public int solve(int[] A) {
+        long sum = 0;
+        int len = 0;
+        int maxlen = 0;
+        HashMap<Long, Integer> map = new HashMap<>();
+        map.put(0L,-1);
+
+        for(int i =0;i<A.length;i++){
+            sum = sum + A[i];
+            long target = sum - 0L;
+            if(map.containsKey(target)){
+                len = i - map.get(target);
+                maxlen = Math.max(len, maxlen);
+            }else{
+                map.put(sum, i);
+            }
+        }
+        return maxlen;
+    }
+}
+
+ Subarray with given sum
+ -----------------------
+
+public class Solution {
+    public int[] solve(int[] A, int B) {
+        long sum = 0;
+        long target = 0;
+        int sidx = 0;
+        int eidx = 0;
+        boolean found = false;
+        HashMap<Long,Integer> map = new HashMap<>();
+        map.put(0L,-1);
+        for(int i=0;i<A.length;i++){
+            sum = sum + A[i];
+            target = sum - B;
+            if(map.containsKey(target)){
+                sidx = map.get(target) + 1;
+                eidx = i;
+                found = true;
+                break;
+            }else{
+                map.put(sum, i);
+            }
+        }
+        int [] ans = new int[eidx - sidx + 1];
+        int idx = -1;
+        if(found){
+            for(int i=sidx;i<=eidx;i++){
+                ans[++idx] = A[i];
+            }
+        }else{
+            ans[++idx] = -1;
+        }
+        return ans;
+    }
+}
+

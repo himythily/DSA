@@ -1,0 +1,519 @@
+ Level Order
+ ===========
+ 
+ Problem Description
+Given a binary tree, return the level order traversal of its nodes' values. (i.e., from left to right, level by level).
+
+
+
+Problem Constraints
+1 <= number of nodes <= 105
+
+
+
+Input Format
+First and only argument is root node of the binary tree, A.
+
+
+
+Output Format
+Return a 2D integer array denoting the level order traversal of the given binary tree.
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public ArrayList<ArrayList<Integer>> solve(TreeNode A) {
+        ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+        if(A == null){
+            return ans;
+        }
+        Queue<TreeNode> q = new LinkedList<>();
+        TreeNode curr = null;
+        q.add(A);
+        int size = 0;
+        
+        while(!q.isEmpty()){
+            size = q.size();
+            ArrayList<Integer> row = new ArrayList<>();
+            for(int i=1;i<=size;i++){
+                curr = q.poll();
+                row.add(curr.val);
+                if(curr.left != null){
+                    q.add(curr.left);
+                }
+                if(curr.right != null){
+                    q.add(curr.right);
+                }
+            }
+            ans.add(row);
+        }
+        return ans;
+    }
+}
+
+
+Right View of Binary tree
+===========================
+Problem Description
+Given a binary tree of integers denoted by root A. Return an array of integers representing the right view of the Binary tree.
+
+Right view of a Binary Tree is a set of nodes visible when the tree is visited from Right side.
+
+
+
+Problem Constraints
+1 <= Number of nodes in binary tree <= 100000
+
+0 <= node values <= 10^9
+
+
+
+Input Format
+First and only argument is head of the binary tree A.
+
+
+
+Output Format
+Return an array, representing the right view of the binary tree.
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public ArrayList<Integer> solve(TreeNode A) {
+        ArrayList<Integer> ans = new ArrayList<>();
+        if(A == null){
+            return ans;
+        }
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(A);
+        int size = 0;
+        TreeNode curr;
+        while(!q.isEmpty()){
+            size = q.size();
+            for(int i=1;i<=size;i++){
+                curr = q.poll();
+                if(i == size){
+                    ans.add(curr.val);
+                }
+                if(curr.left !=null){
+                    q.add(curr.left);
+                }
+                if(curr.right != null){
+                    q.add(curr.right);
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+
+Vertical Order traversal
+========================
+
+Problem Description
+Given a binary tree, return a 2-D array with vertical order traversal of it. Go through the example and image for more details.
+
+
+NOTE: If 2 Tree Nodes shares the same vertical level then the one with lesser depth will come first.
+
+
+
+Problem Constraints
+0 <= number of nodes <= 105
+
+
+
+Input Format
+First and only arument is a pointer to the root node of binary tree, A.
+
+
+
+Output Format
+Return a 2D array denoting the vertical order traversal of tree as shown.
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+ class Pair{
+    int col;
+    TreeNode node;
+
+    public Pair(int col, TreeNode node){
+        this.col = col;
+        this.node = node;
+    }
+}
+public class Solution {
+    public ArrayList<ArrayList<Integer>> verticalOrderTraversal(TreeNode A) {
+        HashMap<Integer, List<Integer>> map = new HashMap<>();
+        Queue<Pair> q = new LinkedList<>();
+        Pair currPair = null;
+        int mincol = Integer.MAX_VALUE;
+        int maxcol = Integer.MIN_VALUE;
+
+        q.add(new Pair(0, A));
+        while(!q.isEmpty()){
+            int size = q.size();
+            //System.out.println("size:"+size);
+            for(int i=1; i<= size; i++){
+                currPair = q.poll();
+                //System.out.println(currPair.node.left );
+                if(map.containsKey(currPair.col)){
+                   List<Integer> list = map.get(currPair.col); 
+                   list.add(currPair.node.val);
+                   map.put(currPair.col, list);
+                }else{
+                    List<Integer> newList = new ArrayList<>();
+                    newList.add(currPair.node.val);
+                    map.put(currPair.col, newList);
+                }
+                mincol = Math.min(mincol, currPair.col);
+                maxcol = Math.max(maxcol, currPair.col);
+                //System.out.println(currPair.node.val +" : ");
+                //System.out.println("min:"+mincol+"  max:"+maxcol);
+                if(currPair.node.left != null){
+                    q.add(new Pair(currPair.col-1,currPair.node.left));
+                }
+                if(currPair.node.right != null){
+                    q.add(new Pair(currPair.col+1 ,currPair.node.right));
+                }
+            }
+        }
+        ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+        for(int i=mincol; i<= maxcol; i++){
+            ArrayList<Integer> list = new ArrayList<>();
+            for(int el: map.get(i)){
+                list.add(el);
+            }
+            ans.add(list);
+        }
+        return ans;
+    }
+}
+
+
+
+ Balanced Binary Tree
+ --------------------
+ Problem Description
+Given a root of binary tree A, determine if it is height-balanced.
+
+A height-balanced binary tree is defined as a binary tree in which the depth of the two subtrees of every node never differ by more than 1.
+
+
+
+Problem Constraints
+1 <= size of tree <= 100000
+
+
+
+Input Format
+First and only argument is the root of the tree A.
+
+
+
+Output Format
+Return 0 / 1 ( 0 for false, 1 for true ) for this problem.
+ 
+ 
+ /**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    int isBalanced = 1;
+    public int isBalanced(TreeNode A) {
+        height(A);
+        return isBalanced;
+    }
+    public int height(TreeNode root){
+        if(root == null) return 0;
+        int lh = height(root.left) + 1;
+        int rh = height(root.right) + 1;
+        if(Math.abs(lh - rh) > 1){
+            isBalanced = 0;
+        }
+        return Math.max(lh, rh);
+    }
+}
+
+Top View of Binary tree
+------------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public ArrayList<Integer> solve(TreeNode A) {
+        HashMap<Integer, ArrayList<Integer>> map = new HashMap<>();
+        Queue<Pair> q = new LinkedList<>();
+        Pair curr = null;
+        int mincol = Integer.MAX_VALUE;
+        int maxcol = Integer.MIN_VALUE;
+
+        q.add(new Pair(0,A));
+        
+        while(!q.isEmpty()){
+            int size = q.size();
+            
+            for(int i=1;i<=size;i++){
+                curr = q.poll();
+                ArrayList<Integer> list = null;
+                if(map.containsKey(curr.col)){
+                    list = map.get(curr.col);
+                }else{
+                    list = new ArrayList<>();
+                }
+                list.add(curr.node.val);
+                
+                map.put(curr.col,list);
+
+                mincol = Math.min(mincol, curr.col);
+                maxcol = Math.max(maxcol, curr.col);
+
+                if(curr.node.left != null){
+                    q.add(new Pair(curr.col - 1, curr.node.left));
+                }
+                if(curr.node.right != null){
+                    q.add(new Pair(curr.col + 1, curr.node.right));
+                }
+            }
+        }
+        ArrayList<Integer> ans = new ArrayList<>();
+        for(int i=mincol;i<=maxcol;i++){
+            
+            ans.add(map.get(i).get(0));
+        }
+        return ans;
+    }
+}
+class Pair{
+    int col;
+    TreeNode node;
+    public Pair(int col, TreeNode node){
+        this.col = col;
+        this.node = node;
+    }
+}
+
+
+ZigZag Level Order Traversal BT
+--------------------------------
+Problem Description
+Given a binary tree, return the zigzag level order traversal of its nodes values. (ie, from left to right, then right to left for the next level and alternate between).
+
+
+
+Problem Constraints
+1 <= number of nodes <= 105
+
+
+
+Input Format
+First and only argument is root node of the binary tree, A.
+
+
+
+Output Format
+Return a 2D integer array denoting the zigzag level order traversal of the given binary tree.4
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public ArrayList<ArrayList<Integer>> zigzagLevelOrder(TreeNode A) {
+        ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+
+        if(A == null){
+            return ans;
+        }
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(A);
+
+        TreeNode curr = null;
+        Stack<Integer> stack = new Stack<>();
+        int level = 1;
+        while(!q.isEmpty()){
+            int size = q.size();
+            ArrayList<Integer> row = new ArrayList<>();
+            for(int i=1;i <= size; i++){
+                curr = q.poll();
+                if(level%2 == 1){
+                    row.add(curr.val);
+                }else{
+                    stack.add(curr.val);
+                }
+                if(curr.left != null){
+                    q.add(curr.left);
+                }
+                if(curr.right != null){
+                    q.add(curr.right);
+                }
+            }
+            while(!stack.isEmpty()){
+                row.add(stack.pop());
+            }
+            level++;
+            ans.add(row);
+        }
+        return ans;
+    }
+}
+
+Serialize Binary Tree
+----------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    ArrayList<Integer> ans = new ArrayList<>();
+    public ArrayList<Integer> solve(TreeNode A) {
+        if(A == null){
+            return ans;
+        }
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(A);
+
+        TreeNode curr = null;
+        int size = 0;
+
+        while(!q.isEmpty()){
+            size = q.size();
+            for(int i=1; i<= size; i++){
+                curr = q.poll();
+                ans.add(curr.val);
+                if(curr.left != null){
+                    q.add(curr.left);
+                }else{
+                    if(curr.val != -1){
+                        q.add(new TreeNode(-1));
+                    }
+                }
+                if(curr.right != null){
+                    q.add(curr.right);
+                }else{
+                    if(curr.val != -1){
+                        q.add(new TreeNode(-1));
+                    }
+                }
+            }
+        }
+ 
+        return ans;
+    }
+}
+
+Deserialize Binary Tree
+------------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public TreeNode solve(ArrayList<Integer> A) {
+        if(A.size() == 0) return null;
+        TreeNode head = new TreeNode(A.get(0));
+        TreeNode curr = null;
+        int i = 1;
+        int n = A.size();
+
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(head);
+        while(i < n && !q.isEmpty()){
+            int size = q.size();
+            for(int j = 1; j<=size; j++){
+                curr = q.poll();
+                if(A.get(i) != -1){
+                    curr.left = new TreeNode(A.get(i));
+                    q.add(curr.left);
+                }
+                i++;
+                if(A.get(i) != -1){
+                    curr.right = new TreeNode(A.get(i));
+                    q.add(curr.right);
+                } 
+                i++;
+            }
+        }
+        return head;
+    }
+}

@@ -1,0 +1,33 @@
+You are given a binary tree A. Your task is pretty straightforward. You have to find the sum of the product of each node and its mirror image (The mirror of a node is a node which exists at the mirror position of the node in the opposite subtree at the root.). Don’t take into account a pair more than once. The root node is the mirror image of itself. Return the answer modulo 1e9 + 7.
+
+public class Solution {
+    private static final int MOD = 1000000007;
+
+    public int solve(TreeNode A) {
+        if (A == null) return 0;
+
+        // Sum of root's product with itself
+        long result = (A.val * A.val) % MOD;
+
+        // Calculate the sum for mirrored subtrees
+        result = (result + mirrorProduct(A.left, A.right)) % MOD;
+
+        return (int) result;
+    }
+
+    private long mirrorProduct(TreeNode left, TreeNode right) {
+        // Base case: if both nodes are null, no contribution to the sum
+        if (left == null && right == null) return 0;
+        if (left == null || right == null) return 0;
+
+        // Calculate the product of current mirror nodes
+        long currentProduct = (left.val * right.val) % MOD;
+
+        // Recursively calculate for the children
+        long leftRightProduct = mirrorProduct(left.left, right.right);
+        long rightLeftProduct = mirrorProduct(left.right, right.left);
+
+        // Return the total sum for this level + the recursive sums
+        return (currentProduct + leftRightProduct + rightLeftProduct) % MOD;
+    }
+}

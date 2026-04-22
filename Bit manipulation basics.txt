@@ -1,0 +1,83 @@
+Problem Description
+Given two binary strings A and B. Return their sum (also a binary string).
+
+
+Problem Constraints
+1 <= length of A <= 105
+
+1 <= length of B <= 105
+
+A and B are binary strings
+
+
+
+Input Format
+The two argument A and B are binary strings.
+
+
+
+Output Format
+Return a binary string denoting the sum of A and B
+
+
+
+Example Input
+Input 1:
+A = "100"
+B = "11"
+Input 2:
+A = "110"
+B = "10"
+
+
+Example Output
+Output 1:
+"111"
+Output 2:
+"1000"
+
+
+Example Explanation
+For Input 1:
+The sum of 100 and 11 is 111.
+For Input 2:
+ 
+The sum of 110 and 10 is 1000.
+
+public class Solution {
+    public String addBinary(String A, String B) {
+        int lenA = A.length();
+        int lenB = B.length();
+        if(lenA < lenB){
+            A = prefixZeros(A, lenB - lenA);
+        }else{
+            B = prefixZeros(B, lenA - lenB);
+        }
+        //System.out.println(A+"\n"+B);
+        int carry = 0;
+        int sum = 0;
+        int bitA = 0;
+        int bitB = 0;
+        String result = "";
+        for(int i=A.length() - 1; i>=0; i--){
+            bitA = A.charAt(i) - '0';
+            bitB = B.charAt(i) - '0';
+            sum = bitA + bitB + carry;
+            result = sum % 2 + result;
+            carry = sum / 2;
+            //System.out.println("sum = "+sum+"   result = "+result + "   carry = "+carry);
+        }
+        if(carry != 0){
+            result = carry + result;
+        }
+        return result;
+    }
+    public String prefixZeros(String str, int diff){
+        String result = "";
+        for(int i=0; i<diff; i++){
+            result += "0";
+        }
+        result += str;
+        return result;
+    }
+}

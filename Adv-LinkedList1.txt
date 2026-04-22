@@ -1,0 +1,394 @@
+Linked list
+-----------
+
+ public static class Node{
+        int data;
+        Node next;
+        public Node(int data){
+            this.data = data;
+            this.next = null;
+        }
+    }
+    static Node head = null;
+
+    public static void insert_node(int position, int value) {
+        // @params position, integer
+        // @params value, integer
+        if(position == 1){
+            Node newNode = new Node(value);
+            newNode.next = head;
+            head = newNode;
+        }else{
+            Node newNode = new Node(value);
+            Node prev = head;
+            for(int i=1;i<position-1;i++){
+                prev = prev.next;
+            }
+            Node trailNode = prev.next;
+            prev.next = newNode;
+            newNode.next = trailNode;
+        }
+    }
+
+    public static void delete_node(int position) {
+        if(position == 1){
+            head = head.next;
+        }else{
+            Node prev = head;
+            for(int i=1;i<position-1 && prev!= null;i++){
+                prev = prev.next;
+            }
+            Node curr = prev!=null?prev.next:null;;
+            if(curr != null){
+               prev.next = curr.next;
+            }
+            
+        }
+    }
+
+    public static void print_ll() {
+        // Output each element followed by a space
+        Node temp = head;
+        if(temp == null) return;
+        while(temp.next != null){
+            System.out.print(temp.data + " ");
+            temp = temp.next;
+        }
+        System.out.print(temp.data);
+    }
+
+
+Reverse Linked List
+---------------------
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode reverseList(ListNode A) {
+        if(A == null || A.next == null){
+            return A;
+        }
+        ListNode prev = null;
+        ListNode curr = A;
+        while(curr != null){
+            ListNode temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+        return prev;
+    }
+
+
+}
+
+Reverse Link List II
+--------------------
+Problem Description
+Reverse a linked list A from position B to C.
+
+NOTE: Do it in-place and in one-pass.
+
+
+
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode reverseBetween(ListNode A, int B, int C) {
+        
+        ListNode prev = null;
+        ListNode curr = A;
+        for(int i=1;i<B;i++){
+            prev = curr;
+            curr = curr.next;
+        }
+        ListNode PREV_NODE = prev;
+        ListNode REV_START = curr;
+
+        prev = null;
+        for(int i=B;i<=C;i++){
+            ListNode temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+        ListNode REV_END = prev;
+        ListNode NEXT_NODE = curr;
+        if(PREV_NODE == null){
+            A = REV_END;
+        }else{
+            PREV_NODE.next = REV_END;
+        }
+        REV_START.next = NEXT_NODE;
+        return A;
+    }
+}
+
+Palindrome List
+---------------
+Given a singly linked list A, determine if it's a palindrome. Return 1 or 0, denoting if it's a palindrome or not, respectively.
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public int lPalin(ListNode A) {
+        int len = getLength(A);
+        int mid = len / 2 + 1;
+        ListNode prev = null;
+        ListNode curr = A;
+        ListNode temp = null;
+        for(int i=1; i< mid; i++){
+            temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+        
+        ListNode n1 = prev;
+        ListNode n2 = null;
+        if(len % 2 == 0){
+            n2 = curr;
+        }else{
+            n2 = curr.next;
+        }
+        
+        while(n1 != null && n2 != null){
+            if(n1.val != n2.val){
+                return 0;
+            }
+            n1 = n1.next;
+            n2 = n2.next;
+        }
+        return 1;
+    }
+
+    public int getLength(ListNode A){
+        ListNode curr = A;
+        int len = 0;
+        while(curr != null){
+            len++;
+            curr = curr.next;
+        }
+        return len;
+    }
+}
+
+K reverse linked list
+----------------------
+Problem Description
+Given a singly linked list A and an integer B, reverse the nodes of the list B at a time and return the modified linked list.
+
+
+
+Problem Constraints
+1 <= |A| <= 103
+
+B always divides A
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode reverseList(ListNode A, int B) {
+        int s = 1;
+        int e = B - s + 1;
+        ListNode curr = A;
+        int len = getLength(A);
+        while(e <=len){
+            curr = reverseBetween(curr, s, e);
+            s = s + B;
+            e = e + B;
+        }
+        return curr;
+    }
+
+    public int getLength(ListNode A){
+        ListNode curr = A;
+        int len = 0;
+        while(curr != null){
+            len++;
+            curr = curr.next;
+        }
+        return len;
+    }
+    public ListNode reverseBetween(ListNode A, int B, int C) {
+        
+        ListNode prev = null;
+        ListNode curr = A;
+        for(int i=1;i<B;i++){
+            prev = curr;
+            curr = curr.next;
+        }
+        ListNode PREV_NODE = prev;
+        ListNode REV_START = curr;
+
+        prev = null;
+        for(int i=B;i<=C;i++){
+            ListNode temp = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = temp;
+        }
+        ListNode REV_END = prev;
+        ListNode NEXT_NODE = curr;
+        if(PREV_NODE == null){
+            A = REV_END;
+        }else{
+            PREV_NODE.next = REV_END;
+        }
+        REV_START.next = NEXT_NODE;
+        return A;
+    }
+}
+
+ Remove Duplicates from Sorted List
+------------------------------------
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode deleteDuplicates(ListNode A) {
+        ListNode curr = A;
+        while(curr!=null && curr.next != null){
+            //System.out.println(curr.val+"   "+curr.next.val);
+            if(curr.val == curr.next.val){
+                curr.next = curr.next.next;
+            }else{
+                curr = curr.next;
+            }
+        }
+        return A;
+    }
+}
+
+Remove Nth Node from List End
+-----------------------------
+Problem Description
+Given a linked list A, remove the B-th node from the end of the list and return its head.
+For example, given linked list: 1->2->3->4->5, and B = 2.
+After removing the second node from the end, the linked list becomes 1->2->3->5.
+
+NOTE: If B is greater than the size of the list, remove the first node of the list.
+
+Try doing it using constant additional space.
+
+
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     ListNode(int x) { val = x; next = null; }
+ * }
+ */
+public class Solution {
+    public ListNode removeNthFromEnd(ListNode A, int B) {
+        int n = getLength(A);
+        if(n == 1) return null;
+        
+        int target = n - B + 1;
+        //System.out.println("B:"+B+" target:"+target+"   n="+n);
+
+        if(target == 1 || B > n){
+            A = A.next;
+            return A;
+        }else if(target == 2){
+            A.next = A.next.next;
+            return A;
+        }
+
+        ListNode curr = A;
+        ListNode prev = null;
+        for(int i=1;i<target;i++){
+            prev = curr;
+            curr = curr.next;
+        }
+        
+        prev.next = curr.next;
+        return A;
+    }
+
+    public int getLength(ListNode A){
+        ListNode curr = A;
+        int len = 0;
+        while(curr != null){
+            len++;
+            curr = curr.next;
+        }
+        return len;
+    }
+}
+
+Longest palindromic string
+---------------------------
+public class Solution {
+    public int solve(ListNode A) {
+
+        ListNode cur = A;
+        ListNode prev = null;
+        int ans = 0;
+
+        while (cur != null) {
+            // Case 1: palindrome of odd length
+            ListNode left = prev;
+            ListNode right = cur.next;
+            int length = getCurrentLength(left, right);
+            ans = Math.max(ans, 2*length + 1);
+
+            // Case 2: When palindrome length is even
+            left = prev;
+            right = cur;
+            length = getCurrentLength(left, right);
+            ans = Math.max(ans, 2*length);
+
+            ListNode Next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = Next;
+        }
+
+        return ans;
+    }
+
+    public int getCurrentLength(ListNode left, ListNode right){
+        int length = 0;
+        while (left != null && right != null) {
+            if (left.val == right.val) {
+                left = left.next;
+                right = right.next;
+                length++;
+            } else
+                break;
+        }
+        return length;
+    }
+}

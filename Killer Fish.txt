@@ -1,0 +1,36 @@
+int Solution::solve(vector<int> &A, string B) {
+    stack<int> s;  // Stack to store the fish sizes of fishes moving right
+    for (int i = 0; i < A.size(); i++) {
+        if (B[i] == 'R') {
+            // Push fish moving to the right onto the stack
+            s.push(A[i]);
+        } else {
+            // Fish moving left encounters fish moving right
+            while (!s.empty() && s.top() > 0) {  // Only compare with fishes moving right
+                if (s.top() < A[i]) {
+                    // The right-moving fish loses
+                    s.pop();
+                } else if (s.top() == A[i]) {
+                    // Both fishes are the same size and both die
+                    s.pop();
+                    break;
+                } else {
+                    // The left-moving fish loses
+                    break;
+                }
+            }
+            // If the left-moving fish survived, it should be pushed into the stack
+            if (s.empty() || s.top() < 0) {
+                s.push(-A[i]);  // Push the left-moving fish with a negative size to mark its direction
+            }
+        }
+    }
+
+    // The size of the stack at the end gives the number of surviving fishes
+    int alive = 0;
+    while (!s.empty()) {
+        alive++;
+        s.pop();
+    }
+    return alive;
+}

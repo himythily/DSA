@@ -1,0 +1,318 @@
+Pairs with given sum II
+-----------------------
+Problem Description
+Given a sorted array of integers (not necessarily distinct) A and an integer B, find and return how many pair of integers ( A[i], A[j] ) such that i != j have sum equal to B.
+
+Since the number of such pairs can be very large, return number of such pairs modulo (109 + 7).
+
+
+
+Problem Constraints
+1 <= |A| <= 100000
+
+1 <= A[i] <= 10^9
+
+1 <= B <= 10^9
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        int n = A.length;
+        int i = 0;
+        int j = n - 1;
+        long cnt = 0L;
+        long sum = 0L;
+
+        while(i < j){
+            sum = A[i] + A[j];
+            if(sum < B){
+                i++;
+            }else if(sum > B){
+                j--;
+            }else{
+                int cnti = 0;
+                int x = A[i];
+                while(i < j && A[i] == x){
+                    cnti++;
+                    i++;
+                }
+                int cntj = 0;
+                int y = A[j];
+                while(i <= j && A[j] == y){
+                    cntj++;
+                    j--;
+                }
+                if(x == y){
+                    long temp = cnti + cntj;
+                    cnt += temp * (temp - 1) / 2;
+                }else{
+                    cnt += cnti * cntj;
+                }
+            }
+        }
+        return (int)(cnt % 1000000007);
+    }
+}
+
+Pairs with given difference(Unique / Distinct pairs)
+--------------------------------------------------------
+
+Given an one-dimensional integer array A of size N and an integer B.
+
+Count all distinct pairs with difference equal to B.
+
+Here a pair is defined as an integer pair (x, y), where x and y are both numbers in the array and their absolute difference is B.
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        int n = A.length;
+        Arrays.sort(A);
+        int i = 0;
+        int j = 1;
+        int diff = 0;
+        int x = 0;
+        int y = 0;
+        long cnt = 0;
+
+        while(i < n  &&  j < n){
+            if(i == j){
+                j++;
+                continue;
+            }
+            diff = A[j] - A[i];
+            if(diff < B){
+                j++;
+            }else if(diff > B){
+                i++;
+            }else{
+                cnt++;
+                x = A[i];
+                while(i<n && A[i] == x){
+                    i++;
+                }
+                y = A[j];
+                while(j<n && A[j] == y){
+                    j++;
+                }
+
+            }
+        }
+        return (int)cnt;
+    }
+}
+
+Subarray with given sum
+------------------------
+
+public class Solution {
+    public int[] solve(int[] A, int B) {
+        int n = A.length;
+        int [] pf = prefixSum(A);
+
+        int i = 0;
+        int j = 1;
+        int diff = 0;
+
+        while(j < n){
+            if(i == 0){
+                diff = pf[j];
+            }else{
+                diff = pf[j] - pf[i-1];
+            }
+            if(diff < B){
+                j++;
+            }else if(diff > B){
+                i++;
+            }else{
+                int [] ans = new int[j - i + 1];
+                for(int k=i,idx=0;k<=j;k++,idx++){
+                    ans[idx] = A[k];
+                }
+                return ans;
+            }
+        }
+        int [] ans = {-1};
+        return ans;
+    }
+
+    public int[] prefixSum(int [] A){
+        int n = A.length;
+        int [] pf = new int[n];
+        pf[0] = A[0];
+        for(int i=1;i<n;i++){
+            pf[i] = A[i] + pf[i-1];
+        }
+        return pf;
+    }
+}
+
+Container with most water
+-------------------------
+
+Problem Description
+Given N non-negative integers A[0], A[1], ..., A[N-1] , where each represents a point at coordinate (i, A[i]).
+
+N vertical lines are drawn such that the two endpoints of line i is at (i, A[i]) and (i, 0).
+
+Find two lines, which together with x-axis forms a container, such that the container contains the most water. You need to return this maximum area.
+
+Note: You may not slant the container. It is guaranteed that the answer will fit in integer limits.
+
+
+
+Problem Constraints
+1 <= N <= 105
+
+1 <= A[i] <= 105
+
+public class Solution {
+    public int maxArea(int[] A) {
+        int n = A.length;
+        int i = 0;
+        int j = n - 1;
+        long area = 0L;
+        long maxarea = 0L;
+
+        while(i< j){
+            if(A[i] <= A[j]){
+                area = A[i] * (j - i);
+                i++;
+            }else{
+                area = A[j] * (j - i);
+                j--;
+            }
+            if(area > maxarea){
+                maxarea = area;   
+            }
+        }
+        return (int)maxarea;
+    }
+}
+Another Count Rectangles
+--------------------------
+Problem Description
+
+Given a sorted array of distinct integers A and an integer B, find and return how many rectangles with distinct configurations can be created using elements of this array as length and breadth whose area is lesser than B.
+
+(Note that a rectangle of 2 x 3 is different from 3 x 2 if we take configuration into view)
+
+
+
+Problem Constraints
+
+1 <= |A| <= 100000
+1 <= A[i] <= 109
+1 <= B <= 109
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        Arrays.sort(A);
+        int n = A.length;
+        long area = 0L;
+        int i=0;
+        int j=n-1;
+        long cnt = 0L;
+        while(i<n && j >= 0){
+            area = 1L * A[i] * A[j];
+            //System.out.println("i:"+i+" j:"+j+" A[i]:"+A[i]+"   A[j]:"+A[j]+" area:"+area);
+            if(area < B){
+                cnt = (cnt + j+1L)%1000000007;
+                //System.out.println("cnt:"+cnt);
+                i++;
+            }else{
+                j--;
+            }
+        }
+        return (int)(cnt%1000000007);
+    }
+}
+
+
+ Closest pair from sorted arrays
+ -------------------------------
+Problem Description
+Given two sorted arrays of distinct integers, A and B, and an integer C, find and return the pair whose sum is closest to C and the pair has one element from each array.
+
+More formally, find A[i] and B[j] such that abs((A[i] + B[j]) - C) has minimum value.
+
+If there are multiple solutions find the one with minimum i and even if there are multiple values of j for the same i then return the one with minimum j.
+
+Return an array with two elements {A[i], B[j]}.
+
+
+
+Problem Constraints
+1 <= length of both the arrays <= 105
+
+1 <= A[i], B[i] <= 109
+
+1 <= C <= 109
+
+
+
+Input Format
+The first argument given is the integer array A.
+The second argument given is the integer array B.
+The third argument given is integer C.
+
+
+
+Output Format
+Return an array of size 2 denoting the pair which has sum closest to C.
+
+
+
+Example Input
+Input 1:
+
+ A = [1, 2, 3, 4, 5]
+ B = [2, 4, 6, 8]
+ C = 9
+Input 2:
+
+ A = [5, 10, 20]
+ B = [1, 2, 30]
+ C = 13
+
+
+Example Output
+Output 1:
+
+ [1, 8]
+Output 2:
+
+ [10, 2]
+ 
+public class Solution {
+    public int[] solve(int[] A, int[] B, int C) {
+        int n = A.length, m=B.length;
+        int i = 0, j = m-1;
+        long minDiff = Integer.MAX_VALUE;
+        int[] ans = new int[2];
+        int[] pos = new int[2];
+
+        while(i<n && j>=0){
+            int val = A[i] + B[j];
+            int diff = Math.abs(C - val);
+
+            if(diff == 0){
+                return new int[]{A[i], B[j]};
+            }
+
+            if(diff < minDiff || (diff == minDiff && i == pos[0] && j < pos[1])){
+                minDiff = diff;
+                ans[0] = A[i];
+                ans[1] = B[j];
+                pos[0] = i;
+                pos[1] = j;
+            }
+
+            if(val < C){
+                i++;
+            }else{
+                j--;
+            }
+        }
+
+        return ans;
+    }
+}

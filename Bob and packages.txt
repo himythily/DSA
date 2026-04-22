@@ -1,0 +1,66 @@
+Problem Description
+Bob is a courier who has to deliver N packages within B hours. Each package has a weight of A[i] kg.
+
+Bob can decide his delivery speed in terms of the maximum weight of packages he can carry at a time, denoted by k kg. He can carry any number of packages as long as their total weight does not exceed k kg. If the total weight of packages in a trip does not exceed k kg, he delivers all of them on that trip in 1 hour.
+
+Also the packages should be delivered in order.
+
+Bob is confident that he can deliver all the packages within the given time limit, but he wants to minimize his delivery speed to conserve his energy for the later deliveries.
+
+Can you help Bob by finding the minimum integer k such that he can deliver all the packages within B hours?
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        int n = A.length;
+        long s = getMax(A);  // Minimum possible k is the max element
+        long e = getSum(A);  // Maximum possible k is the sum of all elements
+        
+        long ans = 0;
+        while(s <= e){  // Change condition to s <= e
+            long mid = s + (e - s) / 2;  // Safer way to calculate mid
+            if(isPossible(A, B, mid)){
+                ans = mid;
+                e = mid - 1;  // Search left half
+            } else {
+                s = mid + 1;  // Search right half
+            }
+        }
+        return (int) ans;
+    }
+    
+    // Utility function to get the sum of the array
+    private long getSum(int[] A) {
+        long sum = 0;
+        for(int el : A) {
+            sum += el;
+        }
+        return sum;
+    }
+
+    // Utility function to get the maximum element in the array
+    private long getMax(int[] A) {
+        long max = 0;
+        for(int el : A) {
+            if(el > max) {
+                max = el;
+            }
+        }
+        return max;
+    }
+
+    public boolean isPossible(int[] A, int B, long mid){
+        long sum = 0;
+        int trips = 1;  // Start with 1 trip
+        
+        for(int el : A){
+            if(el > mid) return false;  // If any package exceeds mid, return false
+            
+            sum += el;
+            if(sum > mid){
+                sum = el;  // Start a new trip
+                trips++;
+            }
+        }
+        return trips <= B;
+    }
+}

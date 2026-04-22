@@ -1,0 +1,108 @@
+Problem Description
+Given an array A and an integer B. A pair(i, j) in the array is a good pair if i != j and (A[i] + A[j] == B). Check if any good pair exist or not.
+
+
+
+Problem Constraints
+1 <= A.size() <= 104
+
+1 <= A[i] <= 109
+
+1 <= B <= 109
+
+
+
+Input Format
+First argument is an integer array A.
+
+Second argument is an integer B.
+
+
+
+Output Format
+Return 1 if good pair exist otherwise return 0.
+
+
+
+ 
+ public class Solution {
+    public int solve(ArrayList<Integer> A, int B) {
+        int count = 0;
+        int n = A.size();
+        for(int i=0;i<n-1;i++){
+            for(int j=i+1;j<n;j++){
+                if(i != j && ((A.get(i) + A.get(j)) == B)){
+                    count++;
+                }
+            }
+        }
+        if(count >0 ){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
+}
+
+Problem Description
+Given an array A of N integers and also given two integers B and C. Reverse the elements of the array A within the given inclusive range [B, C].
+
+
+Problem Constraints
+1 <= N <= 105
+1 <= A[i] <= 109
+0 <= B <= C <= N - 1
+
+
+Input Format
+The first argument A is an array of integer.
+The second and third arguments are integers B and C
+
+
+Output Format
+Return the array A after reversing in the given range.
+
+
+Example Input
+Input 1:
+
+A = [1, 2, 3, 4]
+B = 2
+C = 3
+Input 2:
+
+A = [2, 5, 6]
+B = 0
+C = 2
+
+
+Example Output
+Output 1:
+
+[1, 2, 4, 3]
+Output 2:
+
+[6, 5, 2]
+
+public class Solution {
+    public ArrayList<Integer> solve(ArrayList<Integer> A, int B, int C) {
+      if(B<0 || C>A.size()){
+          return A;
+      }
+       
+        while(B < C){
+            swap(A, B, C);
+            B++;
+            C--;
+        }
+        
+        return A;
+    }
+    public void swap(ArrayList<Integer> A, int B, int C){
+        int t = A.get(C);
+        A.set(C,A.get(B));
+        A.set(B, t);
+    }
+}
+
+

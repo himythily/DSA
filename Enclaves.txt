@@ -1,0 +1,61 @@
+You are given an N x M binary matrix A, where 0 represents a sea cell and 1 represents a land cell.
+
+A move consists of walking from one land cell to another adjacent (4-directionally) land cell or walking off the boundary of the grid.
+
+Return the number of land cells in grid for which we cannot walk off the boundary of the grid in any number of moves.
+
+public class Solution {
+    
+    public int numEnclaves(int[][] A) {
+        int n = A.length;
+        int m = A[0].length;
+        
+        // Step 1: Use DFS to mark all land cells connected to the boundary
+        for (int i = 0; i < n; i++) {
+            // Check left and right borders
+            if (A[i][0] == 1) {
+                dfs(A, i, 0, n, m);
+            }
+            if (A[i][m - 1] == 1) {
+                dfs(A, i, m - 1, n, m);
+            }
+        }
+        
+        for (int j = 0; j < m; j++) {
+            // Check top and bottom borders
+            if (A[0][j] == 1) {
+                dfs(A, 0, j, n, m);
+            }
+            if (A[n - 1][j] == 1) {
+                dfs(A, n - 1, j, n, m);
+            }
+        }
+        
+        // Step 2: Count the number of enclaves (land cells that can't reach the boundary)
+        int enclaveCount = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (A[i][j] == 1) {
+                    enclaveCount++;
+                }
+            }
+        }
+        
+        return enclaveCount;
+    }
+    
+    // DFS function to mark connected land cells as visited
+    private void dfs(int[][] A, int i, int j, int n, int m) {
+        if (i < 0 || i >= n || j < 0 || j >= m || A[i][j] == 0) {
+            return;
+        }
+        // Mark the land cell as visited by setting it to 0
+        A[i][j] = 0;
+        
+        // Explore the 4 directions: up, down, left, right
+        dfs(A, i - 1, j, n, m);
+        dfs(A, i + 1, j, n, m);
+        dfs(A, i, j - 1, n, m);
+        dfs(A, i, j + 1, n, m);
+    }
+}

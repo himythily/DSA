@@ -1,0 +1,318 @@
+Search in BST
+-------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    public int solve(TreeNode A, int B) {
+        if(A == null){
+            return 0;
+        }
+        if(A.val == B){
+            return 1;
+        }
+        if(A.val < B){
+            return solve(A.right, B);
+        }
+        return solve(A.left,B);
+    }
+}
+
+Delete a node in BST
+--------------------
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+
+    public TreeNode solve(TreeNode A, int B) {
+        
+        if(A == null){
+            return null;
+        }
+        
+        if(B < A.val){
+            A.left = solve(A.left, B);
+        }else if(B > A.val){
+            A.right = solve(A.right, B);
+        }else{
+            if(A.right == null && A.left == null){
+                return null;
+            }else if(A.right == null || A.left == null){
+                if(A.right == null){
+                    return A.left;
+                }else{
+                    return A.right;
+                }
+            }else{
+                TreeNode temp = A.left;
+                while(temp.right != null){
+                    temp = temp.right;
+                }
+                A.val = temp.val;
+                A.left = solve(A.left, temp.val);
+            }
+        }
+        return A;
+    }
+       
+}
+
+Sorted Array To Balanced BST
+-----------------------------
+
+Problem Description
+Given an array where elements are sorted in ascending order, convert it to a height Balanced Binary Search Tree (BBST).
+
+Balanced tree : a height-balanced binary tree is defined as a binary tree in which the depth of the two subtrees of every node never differ by more than 1.
+
+
+
+Problem Constraints
+1 <= length of array <= 100000
+
+
+
+Input Format
+First argument is an integer array A.
+
+
+
+Output Format
+Return a root node of the Binary Search Tree.
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+    // DO NOT MODIFY THE ARGUMENTS WITH "final" PREFIX. IT IS READ ONLY
+    public TreeNode sortedArrayToBST(final int[] A) {
+        return sortedArrayToBST(A, 0, A.length-1);
+    }
+
+    public TreeNode sortedArrayToBST(int[] A, int s, int e){
+        if(s == e){
+            return new TreeNode(A[s]);
+        }
+        if(e < s){
+            return null;
+        }
+        int mid = (s + e) / 2;
+        TreeNode root = new TreeNode(A[mid]);
+        root.left = sortedArrayToBST(A, s, mid - 1);
+        root.right = sortedArrayToBST(A, mid + 1, e);
+        return root;
+    }
+}
+
+Valid Binary Search Tree
+------------------------
+Problem Description
+You are given a binary tree represented by root A. You need to check if it is a Binary Search Tree or not.
+
+Assume a BST is defined as follows:
+
+1) The left subtree of a node contains only nodes with keys less than the node's key.
+
+2) The right subtree of a node contains only nodes with keys greater than the node's key.
+
+3) Both the left and right subtrees must also be binary search trees.
+
+
+
+Problem Constraints
+1 <= Number of nodes in binary tree <= 105
+
+0 <= node values <= 232-1
+
+
+
+Input Format
+First and only argument is head of the binary tree A.
+
+
+
+Output Format
+Return 0 if false and 1 if true.
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+     ArrayList<Integer> tree = new ArrayList<>();
+    public int isValidBST(TreeNode A) {
+        ArrayList<Integer> bst = inorder(A);
+        int prev = bst.get(0);
+        int curr = 0;
+        for(int i=1;i<bst.size();i++){
+            curr = bst.get(i);
+            if(prev >= curr){
+                return 0;
+            }
+            prev = curr;
+        }
+        return 1;
+    }
+    public ArrayList<Integer> inorder(TreeNode root){
+        if(root == null){
+            return tree;
+        }
+        inorder(root.left);
+        tree.add(root.val);
+        //System.out.println(root.val);
+        inorder(root.right);
+        return tree;
+    }
+}
+
+Check for BST with One Child
+-----------------------------
+Problem Description
+
+Given preorder traversal of a binary tree, check if it is possible that it is also a preorder traversal of a Binary Search Tree (BST), where each internal node (non-leaf nodes) have exactly one child.
+
+
+
+Problem Constraints
+
+1 <= number of nodes <= 100000
+
+
+
+Input Format
+
+First and only argument is an integer array denoting the preorder traversal of binary tree.
+
+
+
+Output Format
+
+Return a string "YES" if true else "NO".
+Soln:
+In Preorder traversal, descendants (or Preorder successors) of every node appear after the node.
+
+We can say, if all internal nodes have only one child in a BST, then all the descendants of every node are either smaller or larger than the node.
+
+To check the above condition:
+
+Scan the last two nodes of preorder & mark them as min & max.
+
+Scan every node down the preorder array. Each node must be either smaller than the min node or larger than the max node. Update min & max accordingly.
+
+public class Solution {
+    public String solve(ArrayList<Integer> A) {
+        if(A.size() == 1) return "YES";
+        int l = Integer.MIN_VALUE;
+        int r = Integer.MAX_VALUE;
+        int root = A.get(0);
+        for(int i=1; i<A.size(); i++){
+            if(A.get(i) > root){
+                l = root;
+            }else if(A.get(i) < root){
+                r = root;
+            }
+            if(A.get(i) < l || A.get(i) > r){
+                return "NO";
+            }
+            root = A.get(i);
+        }
+        return "YES";
+    }
+}
+
+BST nodes in a range
+--------------------
+Problem Description
+Given a binary search tree of integers. You are given a range B and C.
+
+Return the count of the number of nodes that lie in the given range.
+
+
+
+Problem Constraints
+1 <= Number of nodes in binary tree <= 100000
+
+0 <= B < = C <= 109
+
+
+
+Input Format
+First argument is a root node of the binary tree, A.
+
+Second argument is an integer B.
+
+Third argument is an integer C.
+
+
+
+Output Format
+Return the count of the number of nodes that lies in the given range.
+
+/**
+ * Definition for binary tree
+ * class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) {
+ *      val = x;
+ *      left=null;
+ *      right=null;
+ *     }
+ * }
+ */
+public class Solution {
+
+    public int solve(TreeNode A, int B, int C) {
+        if(A == null) return 0;
+
+        if(A.val >= B && A.val <= C){
+            return 1 + solve(A.left, B, C) + solve(A.right, B, C);
+        }else if(A.val < B){
+            return solve(A.right, B, C);
+        }else{
+            return solve(A.left, B, C);
+        }
+        
+    }
+}

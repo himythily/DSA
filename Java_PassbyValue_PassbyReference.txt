@@ -1,0 +1,382 @@
+In Java, objects are passed by reference, but the references themselves are passed by value. This means the swap function receives copies of the references. 
+
+ public static void main(String[] args) {
+       Student s1 = new Student();
+       s1.age = 10;
+       s1.name = "A";
+
+       Student s2 = new Student();
+       s2.age = 20;
+       s2.name = "B";
+
+       swap(s1, s2);
+
+       s1.display();
+   }
+
+   private static void swap(Student s1, Student s2) {
+        Student temp = s1;
+        s1 = s2;
+        s2 = temp;
+   }
+}
+
+Output:
+My name is A. I am 10 years old.
+
+
+
+class Student {
+   int age;
+   String name;
+
+   void display(){
+       System.out.println("My name is " + this.name + ". I am "  + this.age + " years old");
+   }
+
+   void sayHello(String name){
+       System.out.println(this.name + " says hello to " + name);
+   }
+}
+
+public class Client {
+   public static void main(String[] args) {
+       Student s1 = new Student();
+       s1.age = 10;
+       s1.name = "A";
+
+       Student s2 = new Student();
+       s2.age = 20;
+       s2.name = "B";
+
+       swap(s1, s2);
+
+       s1.display();
+   }
+
+   private static void swap(Student s1, Student s2) {
+       int tage = s1.age;
+       s1.age = s2.age;
+       s2.age = tage;
+
+       String tname = s1.name;
+       s1.name = s2.name;
+       s2.name = tname;
+   }
+}
+
+Output:
+My name is B. I am 20 years old.
+
+
+
+i. Static Methods can use non static data members also
+ii. Static Methods can not use this keyword
+
+Which of the following is true
+
+i.false
+ii. true
+
+
+i. Non-Static Methods can use static data members also
+ii. Static data members can be accessed only via Class name
+
+Which of the following is true
+
+i.true
+ii.false
+
+
+i. Calling of overloaded methods is decided at compile time
+
+ii. Calling of overridden methods is decided at runtime.
+
+Which of the following is correct?
+
+i.true
+ii.true
+
+class P {
+   protected int d1 = 10;
+   protected int d = 100;
+
+   protected void fun1(){
+       System.out.println("P's fun1");
+   }
+
+   protected void fun(){
+       System.out.println("P's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("P's sfun");
+   }
+}
+class C extends P{
+   protected int d2 = 20;
+   protected int d = 200;
+
+   protected void fun2(){
+       System.out.println("C's fun2");
+   }
+
+   protected void fun(){
+       System.out.println("C's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("C's sfun");
+   }
+}
+
+public class Client {
+    public static void main(String[] args) {
+        P obj = new P();
+        System.out.println(obj.d1);
+        System.out.println(obj.d);
+        obj.fun1();
+        obj.fun();
+        obj.sfun();
+    }
+}
+
+
+Output:
+10 100 P's fun1 P's fun P's sfun
+
+
+public class P {
+   protected int d1 = 10;
+   protected int d = 100;
+
+   protected void fun1(){
+       System.out.println("P's fun1");
+   }
+
+   protected void fun(){
+       System.out.println("P's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("P's sfun");
+   }
+}
+
+public class C extends P{
+   protected int d2 = 20;
+   protected int d = 200;
+
+   protected void fun2(){
+       System.out.println("C's fun2");
+   }
+
+   protected void fun(){
+       System.out.println("C's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("C's sfun");
+   }
+}
+
+public class Client {
+    public static void main(String[] args) {
+        P obj = new C();
+        System.out.println(obj.d1);
+        System.out.println(obj.d);
+        obj.fun1();
+        obj.fun();
+        obj.sfun();
+    }
+}
+
+Output:
+
+
+Now, for 'd', it's defined in both classes P and C with different values. Can you remember what happens when we create an object of class C but refer to it through a reference of type P?
+Actually, for variables, Java uses the type of the reference (P in this case) to determine which value to access. So yes, it will access P's variable 'd'.
+
+
+
+public class P {
+   protected int d1 = 10;
+   protected int d = 100;
+
+   protected void fun1(){
+       System.out.println("P's fun1");
+   }
+
+   protected void fun(){
+       System.out.println("P's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("P's sfun");
+   }
+}
+
+public class C extends P{
+   protected int d2 = 20;
+   protected int d = 200;
+
+   protected void fun2(){
+       System.out.println("C's fun2");
+   }
+
+   protected void fun(){
+       System.out.println("C's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("C's sfun");
+   }
+}
+
+public class Client {
+    public static void main(String[] args) {
+        P obj = new C();
+        System.out.println(obj.d1);
+        System.out.println(obj.d);
+        obj.fun1();
+        obj.fun();
+        obj.sfun();
+    }
+}
+
+	Output:
+	10 100 P's fun1 C's fun P's sfun
+
+
+
+for variables, Java uses the type of the reference (P in this case) to determine which value to access. So yes, it will access P's variable 'd'. Can you now predict the value that will be printed for 'obj.d'?
+
+Today 7:51 AM
+100
+
+Today 7:52 AM
+MY
+Assistant
+Excellent! You've got it right. 'obj.d' will indeed print 100. Now, can you explain why the output for the method call 'obj.fun()' is different from the variable access?
+static methods are resolved at compile time.
+'Protected' means the method can be accessed within the same package and by subclasses. 'Static' means it belongs to the class, not instances. So, a 'static protected' method can be accessed by subclasses without creating an instance.
+
+
+
+Consider the following Code
+
+P class
+
+public class P {
+   protected int d1 = 10;
+   protected int d = 100;
+
+   protected void fun1(){
+       System.out.println("P's fun1");
+   }
+
+   protected void fun(){
+       System.out.println("P's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("P's sfun");
+   }
+}
+C class
+
+public class C extends P{
+   protected int d2 = 20;
+   protected int d = 200;
+
+   protected void fun2(){
+       System.out.println("C's fun2");
+   }
+
+   protected void fun(){
+       System.out.println("C's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("C's sfun");
+   }
+}
+Client class
+
+public class Client {
+    public static void main(String[] args) {
+        C obj = new P();
+        System.out.println(obj.d1);
+        System.out.println(obj.d);
+        obj.fun1();
+        obj.fun();
+        obj.sfun();
+    }
+}
+What is the output?
+
+Compile Time Error
+
+P is not a C, but C is a P. This violates the "is-a" relationship.
+
+public class P {
+   protected int d1 = 10;
+   protected int d = 100;
+
+   protected void fun1(){
+       System.out.println("P's fun1");
+   }
+
+   protected void fun(){
+       System.out.println("P's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("P's sfun");
+   }
+}
+
+public class C extends P{
+   protected int d2 = 20;
+   protected int d = 200;
+
+   protected void fun2(){
+       System.out.println("C's fun2");
+   }
+
+   protected void fun(){
+       System.out.println("C's fun");
+   }
+
+   static protected void sfun(){
+       System.out.println("C's sfun");
+   }
+}
+
+public class Client {
+    public static void main(String[] args) {
+        C obj = new C();
+        System.out.println(obj.d1);
+        System.out.println(obj.d);
+        obj.fun1();
+        obj.fun();
+        obj.sfun();
+    }
+}
+
+10 200 P's fun 1C's fun C's sfun
+
+
+What is true about static methods?
+
+i. They can be overloaded
+
+ii. They can be overridden
+
+Which of the following is correct?
+
+i is correct, ii is incorrect
+
+When you define a static method with the same name in a child class, it's not overriding, it's hiding the parent's method.
+
+

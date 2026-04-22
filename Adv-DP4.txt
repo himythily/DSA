@@ -1,0 +1,247 @@
+ Cutting a Rod
+ --------------
+ Problem Description
+Given a rod of length N units and an array A of size N denotes prices that contains prices of all pieces of size 1 to N.
+
+Find and return the maximum value that can be obtained by cutting up the rod and selling the pieces.
+
+
+
+Problem Constraints
+1 <= N <= 1000
+
+0 <= A[i] <= 106
+
+
+
+Input Format
+First and only argument is an integer array A of size N.
+
+
+
+Output Format
+Return an integer denoting the maximum value that can be obtained by cutting up the rod and selling the pieces.
+
+
+
+Example Input
+Input 1:
+
+ A = [3, 4, 1, 6, 2]
+Input 2:
+
+ A = [1, 5, 2, 5, 6]
+
+
+Example Output
+Output 1:
+
+ 15
+Output 2:
+
+ 11
+ 
+ public class Solution {
+    public int solve(int[] A) {
+        int n = A.length;
+        int [] dp = new int[n+1];
+        dp[0] = 0;
+        for(int i=1; i<= n; i++){
+            int max = Integer.MIN_VALUE;
+            for(int j=0;j<i;j++){
+                max = Math.max(max, A[j] + dp[i-j-1]);
+                
+            }
+            dp[i] = max;
+        }
+        return dp[n];
+    }
+}
+
+public class Solution {
+    public int solve(ArrayList<Integer> A) {
+    
+        int n = A.size();
+        
+        int [] dp = new int[n + 1];
+
+        for(int i=1;i<=n;i++){
+            int max = Integer.MIN_VALUE;
+            for(int j=1;j<=i;j++){
+                max = Math.max(max, A.get(j-1) + dp[i - j]);
+            }
+            dp[i] = max;
+        }
+        return dp[n];
+    }
+}
+Explanation:
+============
+max = Math.max(max, A.get(j-1) + dp[i - j]);
+
+"Consider cutting a piece of length j from a rod of length i. The value we get is:
+
+The price of the piece we just cut (A.get(j-1))
+Plus the best value we can get from the remaining piece (dp[i - j])"
+
+
+Coin Sum Infinite
+-----------------
+Problem Description
+You are given a set of coins A. In how many ways can you make sum B assuming you have infinite amount of each coin in the set.
+
+NOTE:
+
+Coins in set A will be unique. Expected space complexity of this problem is O(B).
+The answer can overflow. So, return the answer % (106 + 7).
+
+
+Problem Constraints
+1 <= A <= 500
+1 <= A[i] <= 1000
+1 <= B <= 50000
+
+
+
+Input Format
+First argument is an integer array A representing the set.
+Second argument is an integer B.
+
+
+
+Output Format
+Return an integer denoting the number of ways.
+
+
+
+Example Input
+Input 1:
+
+ A = [1, 2, 3]
+ B = 4
+Input 2:
+
+ A = [10]
+ B = 10
+ 
+Example Output
+Output 1:
+
+ 4
+Output 2:
+
+ 1
+ 
+
+public class Solution {
+    public int coinchange2(int[] A, int B) {
+        int n = A.length;
+        long dp[] = new long[B+1];
+        long sum = 0L;
+        int m = 1000007;
+
+        dp[0] = 1L;
+        
+        for(int j=0;j<n;j++){
+            for(int i=1;i<=B;i++){
+                if(i-A[j] >= 0){
+                    dp[i] = (dp[i] + dp[i-A[j]])%m;
+                }
+                //System.out.println("i="+i+" dp[i]="+dp[i]);
+            }
+        }
+        return(int)(dp[B]%m);
+    }
+}
+
+
+
+0-1 Knapsack II
+---------------
+
+Problem Description
+Given two integer arrays A and B of size N each which represent values and weights associated with N items respectively.
+
+Also given an integer C which represents knapsack capacity.
+
+Find out the maximum value subset of A such that sum of the weights of this subset is smaller than or equal to C.
+
+NOTE: You cannot break an item, either pick the complete item, or don’t pick it (0-1 property).
+
+
+
+Problem Constraints
+1 <= N <= 500
+
+1 <= C, B[i] <= 106
+
+1 <= A[i] <= 50
+
+
+
+Input Format
+First argument is an integer array A of size N denoting the values on N items.
+
+Second argument is an integer array B of size N denoting the weights on N items.
+
+Third argument is an integer C denoting the knapsack capacity.
+
+
+
+Output Format
+Return a single integer denoting the maximum value subset of A such that sum of the weights of this subset is smaller than or equal to C.
+
+
+
+Example Input
+Input 1:
+
+ A = [6, 10, 12]
+ B = [10, 20, 30]
+ C = 50
+Input 2:
+
+ A = [1, 3, 2, 4]
+ B = [12, 13, 15, 19]
+ C = 10
+
+
+Example Output
+Output 1:
+
+ 22
+Output 2:
+
+ 0
+
+public class Solution {
+    public int solve(int[] A, int[] B, int C) {
+        int n = A.length;
+        int sum = 0;
+        for(int i=0;i<n;i++){
+            sum += A[i];
+        }
+        int dp[][] = new int[n+1][sum+1];
+        int max = Integer.MAX_VALUE;
+        for(int i=0;i<=n;i++) dp[i][0] = 0;
+        for(int i=1;i<=sum;i++) dp[0][i] = max;
+
+        for(int i=1;i<=n;i++){
+            for(int j=1;j<=sum;j++){
+                int min = Integer.MAX_VALUE;
+                if(j-A[i-1] >= 0 && dp[i-1][j-A[i-1]] != Integer.MAX_VALUE){
+                   
+                    min = B[i-1] + dp[i-1][j-A[i-1]];
+                   
+                }
+                dp[i][j] = Math.min(min, dp[i-1][j]);
+            }
+        }
+        for(int i =sum;i>0;i--){
+                if(dp[n][i] <= C) return i;
+        }
+        return 0;
+    }
+}
+
+   

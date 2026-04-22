@@ -1,0 +1,189 @@
+Ath largest element
+-------------------
+public class Solution {
+    public ArrayList<Integer> solve(int A, ArrayList<Integer> B) {
+        ArrayList<Integer> ans = new ArrayList<>();
+        Queue<Integer> pq = new PriorityQueue<>();
+        int n = B.size();
+        for(int i=0;i<A;i++){
+            pq.add(B.get(i));
+            if(i+1 < A){
+                ans.add(-1);
+            }else{
+                ans.add(pq.peek());
+            }
+        }
+          
+        for(int i=A;i<n;i++){
+             if(B.get(i) > pq.peek()){
+                pq.poll();
+                pq.add(B.get(i));
+            }
+            ans.add(pq.peek());
+        }
+               
+        return ans;
+    }
+}
+K Places Apart
+---------------
+
+public class Solution {
+    public ArrayList<Integer> solve(ArrayList<Integer> A, int B) {
+        Queue<Integer> pq = new PriorityQueue<>();
+        ArrayList<Integer> ans = new ArrayList<>();
+        for(int i=0;i<=B;i++){
+            pq.add(A.get(i));
+        }
+        
+        for(int i=B+1;i<A.size();i++){
+            ans.add(pq.poll());
+            pq.add(A.get(i));
+        }
+        while(pq.size() != 0){
+            ans.add(pq.poll());
+        }
+        return ans;
+    }
+}
+
+Algorithm
+
+Create two heaps. One max heap to maintain elements of the lower half and one min heap to maintain elements of the higher half at any point in time.
+Take the initial value of the median as 0.
+For every newly read element, insert it into either max heap or min-heap and calculate the median based on the following conditions:
+
+1 If the size of the max-heap is greater than the size of the min-heap and the element is less than the previous median, then pop the top element from the max-heap and insert it into the min-heap and insert the new element into the max-heap else insert the new element to min-heap. Calculate the new median as the average of the top of elements of both max and min-heap.
+
+2 If the size of the max-heap is less than the size of the min-heap and the element is greater than the previous median, then pop the top element from the min-heap and insert it into the max heap and insert the new element to the min-heap else insert the new element to max-heap. Calculate the new median as the average of the top of elements of both max and min-heap.
+
+3 If the size of both heaps are the same. Then check if the current is less than the previous median or not. If the current element is less than the previous median, then insert it into the max-heap, and the new median will be equal to the top element of the max-heap. If the current element is greater than the previous median, then insert it into the min-heap, and the new median will be equal to the top element of the min-heap.
+
+Check Imports: Ensure you have the correct imports for ArrayList, PriorityQueue, and Collections. Are all necessary classes imported at the top of your code?
+
+Collections.reverseOrder(): Make sure that you are using the correct syntax for PriorityQueue initialization with the comparator. Double-check if this is causing any issues.
+
+PriorityQueue Initialization: Verify that the correct types are being used in the PriorityQueue initialization. Are they consistent with the type of elements you plan to store?
+
+List Indexing: For line 9 (pq1.add(A.get(0));), ensure that A is not empty before trying to access its first element.
+
+Return Type: Check if the method signature matches the expected return type ArrayList<Integer>. Is the method returning the right type as specified?
+
+
+Algorithm
+
+Create two heaps. One max heap to maintain elements of the lower half and one min heap to maintain elements of the higher half at any point in time.
+Take the initial value of the median as 0.
+For every newly read element, insert it into either max heap or min-heap and calculate the median based on the following conditions:
+
+1 If the size of the max-heap is greater than the size of the min-heap and the element is less than the previous median, then pop the top element from the max-heap and insert it into the min-heap and insert the new element into the max-heap else insert the new element to min-heap. Calculate the new median as the average of the top of elements of both max and min-heap.
+
+2 If the size of the max-heap is less than the size of the min-heap and the element is greater than the previous median, then pop the top element from the min-heap and insert it into the max heap and insert the new element to the min-heap else insert the new element to max-heap. Calculate the new median as the average of the top of elements of both max and min-heap.
+
+3 If the size of both heaps are the same. Then check if the current is less than the previous median or not. If the current element is less than the previous median, then insert it into the max-heap, and the new median will be equal to the top element of the max-heap. If the current element is greater than the previous median, then insert it into the min-heap, and the new median will be equal to the top element of the min-heap.
+
+
+
+
+Incorrect median calculation for even-sized arrays (lines 24, 29, and 32): The current logic for handling even-sized arrays is not aligned with the requirement of taking the median as B[N/2-1] when N is even.
+How to fix the issue: You should ensure that when the sizes of the heaps are even, you only take the top element from the max-heap (pq1) instead of averaging the two top elements.
+Handling of the prev variable (line 10 and line 34): The purpose of prev seems unclear and unnecessary in the context of tracking the current delivery time.
+How to fix the issue: You can remove the prev variable and directly use the current element curr for all comparisons and additions.
+Potential errors in heap balancing logic (lines 27 and 31): The conditions for moving elements between heaps may lead to incorrect balancing when inserting new elements.
+How to fix the issue: Review the conditions for moving elements between the heaps to ensure that the sizes of pq1 and pq2 remain consistent with the median-finding strategy.
+
+public class Solution {
+    public int[] solve(int[] A) {
+        int[] res = new int[A.length];
+        int[] heap = new int[A.length];
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a,b)->b.compareTo(a));
+        res[0] = A[0];              //Handling edge cases for first 2 elements
+        if(A.length == 1)
+            return res;
+        if(A[0] > A[1]){
+            minHeap.offer(A[0]);
+            maxHeap.offer(A[1]);
+        } else {
+            minHeap.offer(A[1]);
+            maxHeap.offer(A[0]);
+        }
+        res[1] = maxHeap.peek();      //Handling edge cases ends
+        for(int i=2; i<A.length; i++){
+            if(minHeap.peek() < A[i]){  //Adding to the right half
+                minHeap.offer(A[i]);
+            } else {                    //Adding to the left half
+                maxHeap.offer(A[i]);
+            }
+            balanceHeaps(minHeap, maxHeap);         //Balancing heaps to get median a the top of max heap
+            res[i] = maxHeap.peek();
+        }
+        return res;
+    }
+
+    private void balanceHeaps(PriorityQueue<Integer> min, PriorityQueue<Integer> max){
+        if(min.size() > max.size()){
+            while(min.size() > max.size()){             //If even, both the heaps size will be same
+                int e = min.poll();
+                max.offer(e);
+            }
+        } else if(max.size() > min.size()+1){
+            while(max.size() > min.size()+1){           //If odd left half will be greater than the right half
+                int e = max.poll();
+                min.offer(e);
+            }
+        }
+    }
+}
+
+
+
+public class Solution {
+    public int[] solve(int[] A) {
+        int N = A.length;
+        int []ans = new int[N];
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<Integer>(Comparator.reverseOrder());
+        PriorityQueue<Integer> minHeap = new PriorityQueue<Integer>();
+        maxHeap.add(A[0]);
+        ans[0] = A[0];
+        for(int i=1; i<N; i++)
+            {  
+                if(A[i]<=maxHeap.peek())
+                    {
+                        maxHeap.add(A[i]);
+                        if(maxHeap.size()-minHeap.size()>1)     minHeap.add(maxHeap.remove());
+                    }
+                if(A[i]>maxHeap.peek())
+                    {
+                        minHeap.add(A[i]);
+                        if(minHeap.size()>maxHeap.size())   maxHeap.add(minHeap.remove());
+                    }
+                ans[i] = maxHeap.peek();
+            }
+        return ans;
+    }
+}
+
+ Kth Smallest Element in a Sorted Matrix
+ ---------------------------------------
+ Problem Description
+Given a sorted matrix of integers A of size N x M and an integer B.
+
+Each of the rows and columns of matrix A is sorted in ascending order, find the Bth smallest element in the matrix.
+
+NOTE: Return The Bth smallest element in the sorted order, not the Bth distinct element.
+
+public class Solution {
+    public int solve(int[][] A, int B) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int i = 0; i < A.length; i++) {
+            for (int j = 0; j < A[0].length; j++) {
+                if (heap.size() == B && heap.peek() <= A[i][j]) break;
+                heap.add(A[i][j]);
+                if (heap.size() > B) heap.poll();
+            }
+        }
+        return heap.peek();
+    }
+}
+

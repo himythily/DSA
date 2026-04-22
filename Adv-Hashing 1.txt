@@ -1,0 +1,144 @@
+Q1. Frequency of element query
+Given an array A. You have some integers given in the array B.
+For the i-th number, find the frequency of B[i] in the array A and return a list containing all the frequencies.
+
+public class Solution {
+    public int[] solve(int[] A, int[] B) {
+        HashMap<Integer,Integer> map = new HashMap<>();
+        for(int el : A){
+            if(map.containsKey(el)){
+                map.put(el, map.get(el)+1);
+            }else{
+                map.put(el,1);
+            }
+        }
+        for(int i=0;i<B.length;i++){
+            if(map.containsKey(B[i])){
+                B[i] = map.get(B[i]);
+            }else{
+                B[i] = 0;
+            }
+        }
+        return  B;
+    }
+}
+
+ Count distinct elements
+	public class Solution {
+    public int solve(int[] A) {
+        HashSet<Integer> set = new HashSet<>();
+        for(int el : A){
+            set.add(el);
+        }
+        return set.size();
+    }
+}
+
+If exists Sub-array with zero sum
+------------------------------
+
+public class Solution {
+    int m = 1000000000;
+  // Do not write code to include libraries, main() function or accept any input from the console.
+  // Initialization code is already written and hidden from you. Do not write code for it again.
+  public int solve(ArrayList<Integer> A) {
+      
+      // Just write your code below to complete the function. Required input is available to you as the function arguments.
+      // Do not print the result or any output. Just return the result via this function.
+      //System.out.println(A.size());
+     HashSet<Long> result = new HashSet<>();
+     long sum = 0;
+     for(int i=0;i<A.size();i++){
+         sum += 1L * A.get(i);
+         if(sum == 0 || result.contains(sum)){
+             return 1;
+         }
+         result.add(sum);
+     }
+     return 0;
+  }
+}
+
+
+Count Subarray with zero sum
+----------------------------
+public class Solution {
+    public int solve(int[] A) {
+    int mod = 1000000007;
+    
+    HashMap<Long,Long> map = new HashMap<>();
+    long cnt = 0;
+    long sum = 0;
+    map.put(0L,1L);n
+    for(long e: A){
+        sum = sum + e;
+        if(map.containsKey(sum)){
+            cnt = (cnt + map.get(sum)) % mod;
+            map.put(sum, map.get(sum) + 1);
+        }else{
+            map.put(sum, 1L);
+        }
+    }
+    return (int)cnt;
+  }
+ 
+}
+
+
+ Common Elements
+ ----------------
+ public class Solution {
+  // Do not write code to include libraries, main() function or accept any input from the console.
+  // Initialization code is already written and hidden from you. Do not write code for it again.
+  public int[] solve(int[] A, int[] B) {
+      // Just write your code below to complete the function. Required input is available to you as the function arguments.
+      // Do not print the result or any output. Just return the result via this function.
+
+      HashMap<Integer,Integer> map = new HashMap<>();
+      for(int b: B){
+          if(map.containsKey(b)){
+              map.put(b,map.get(b)+ 1);
+          }else{
+              map.put(b,1);
+          }
+      }
+      ArrayList<Integer> ans = new ArrayList<>();
+      for(int a: A){
+          if(map.containsKey(a)){
+              ans.add(a);
+              if(map.get(a) > 1){
+                  map.put(a,map.get(a) - 1);
+              }else{
+                  map.remove(a);
+              }
+          }
+      }
+      int[] res = ans.stream()
+      .mapToInt(Integer :: valueOf)
+      .toArray();
+      return res;
+  }
+}
+Count unique elements
+---------------------
+public class Solution {
+    public int solve(int[] A) {
+    
+    HashMap<Integer,Integer> map = new HashMap<>();
+    for(int a: A){
+        if(map.containsKey(a)){
+            map.put(a, map.get(a)+1);
+        }else{
+            map.put(a,1);
+        }
+    }
+    int cnt = 0;
+    for(int e:map.values()){
+        if(e == 1){
+            cnt++;
+        }
+    }
+    return cnt;
+}
+}
+

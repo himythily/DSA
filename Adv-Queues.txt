@@ -1,0 +1,172 @@
+Parking Ice Cream Truck
+------------------------
+
+public class Solution {
+    // DO NOT MODIFY THE ARGUMENTS WITH "final" PREFIX. IT IS READ ONLY
+    public int[] slidingMaximum(final int[] A, int k) {
+        int n = A.length;
+        ArrayList<Integer> ans = new ArrayList<>();
+        Deque<Integer> dq = new LinkedList<>();
+        for(int i=0;i<k;i++){
+            while(!dq.isEmpty() && A[i] >= A[dq.peekLast()]){
+                dq.removeLast();
+            }
+            dq.addLast(i);
+        }
+        ans.add(A[dq.peekFirst()]);
+
+        for(int i=k;i<n;i++){
+            while(!dq.isEmpty() && A[i] >= A[dq.peekLast()]){
+                dq.removeLast();
+            }
+            dq.addLast(i);
+            if(dq.peekFirst() <= i - k){
+                dq.removeFirst();
+            }
+            ans.add(A[dq.peekFirst()]);
+        }
+        return ans.stream()
+        .mapToInt(i->i).toArray();
+    }
+}
+
+public class Solution {
+    // DO NOT MODIFY THE ARGUMENTS WITH "final" PREFIX. IT IS READ ONLY
+    public int[] slidingMaximum(final int[] A, int B) {
+        int n = A.length;
+        int [] ans = new int[n-B+1];
+
+        Deque<Integer> dq = new LinkedList<>();
+        for(int i=0;i<B;i++){
+            while(!dq.isEmpty() && A[i] >= dq.peekLast()){
+                dq.removeLast();
+            }
+            dq.addLast(A[i]);
+        }
+        int idx=0;
+        ans[idx++] = dq.peekFirst();
+        int s = 1; 
+        int e = B;
+        while(e < n){
+            if(!dq.isEmpty() && dq.peekFirst() == A[s-1]){
+                dq.removeFirst();
+            }
+            while(!dq.isEmpty() && A[e] > dq.peekLast()){
+                dq.removeLast();
+            }
+            dq.addLast(A[e]);
+            ans[idx++] = dq.peekFirst();
+            s++;
+            e++;
+        }
+        return ans;
+    }
+}
+
+
+Perfect Numbers
+----------------
+public class Solution {
+    public String solve(int A) {
+        
+        if(A <= 2){
+            String ans = Integer.toString(A);
+            return ans+ans;
+        }
+        Queue<Long> q = new LinkedList<>();
+        q.add(1L);
+        q.add(2L);
+        int i = 3;
+        long x =0;
+        long a = 0;
+        long b = 0;
+        StringBuilder ans = new StringBuilder();
+        while(i <= A){
+            x = q.poll();
+            a = x * 10 + 1;
+            b = x * 10 + 2;
+            if(i == A){
+                ans.append(Long.toString(a));
+                break;
+            }else if(i + 1 == A){
+                ans.append(Long.toString(b));
+                break;
+            }
+            q.add(a);
+            q.add(b);
+            i += 2;
+        }
+        String result = ans.toString() + ans.reverse().toString();
+        
+        
+        return result;
+    }
+}
+
+N integers containing only 1, 2 & 3
+
+----------------------------------------
+public class Solution {
+    public int[] solve(int A) {
+        if(A==1) {
+            return new int[]{1};
+        }else if(A == 2){
+            return new int[]{1,2};
+        }else if(A == 3){
+            return new int[]{1,2,3};
+        }
+       
+        Queue<Long> q = new LinkedList<>();
+        q.add(1L);
+        q.add(2L);
+        q.add(3L);
+        int i = 4;
+        long x = 0;
+        long a = 0;
+        long b = 0;
+        long c = 0;
+        
+        ArrayList<Integer> ans = new ArrayList<>();
+        ans.add(1);
+        ans.add(2);
+        ans.add(3);
+        while(i <= A){
+            x = q.poll();
+            a = x * 10 + 1;
+            b = x * 10 + 2;
+            c = x * 10 + 3;
+            ans.add((int)a);
+            if(i == A){
+                break;
+            }
+            ans.add((int)b);
+            if(i+1 == A){
+                break;
+            }
+            ans.add((int)c);
+            if(i+2 == A){
+                break;
+            }
+            q.add(a);
+            q.add(b);
+            q.add(c);
+            i += 3;
+        }
+        return ans.stream().mapToInt(Integer::valueOf).toArray();
+    }
+}
+ Reversing Elements Of Queue
+
+---------------------------------
+public class Solution {
+    public int[] solve(int[] A, int B) {
+        Queue<Integer> q = new LinkedList<>();
+        for(int i=0;i<B;i++){
+            q.add(A[i]);
+        }
+        for(int i = B-1;i>=0;i--){
+            A[i] = q.poll();
+        }
+        return A;
+    }
+}
